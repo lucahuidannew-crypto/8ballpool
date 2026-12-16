@@ -1,0 +1,4145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="8ballpoolfornoobs" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <title>8ballpoolfornoobs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0c0e;
+      font-family: 'Inter', sans-serif;
+      color: #f4f4f6;
+    }
+
+    .font-vip {
+      font-family: 'Outfit', 'Inter', sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    /* Native responsive buttons & scrollable modals */
+    button, input, label, select {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .vip-card, .vip-glass {
+      touch-action: manipulation;
+    }
+
+    .tap-flash {
+      transform: scale(0.96) !important;
+      filter: brightness(1.18) !important;
+    }
+
+    .modal-scroll {
+      overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Ensure hidden screens & modals NEVER block taps */
+    .hidden-force {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    /* Lock touch scrolling strictly on interactive gameplay surfaces */
+    #pool-canvas,
+    #power-track,
+    #finetune-wheel,
+    #spin-pad {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .btn-glossy {
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 52%, rgba(0,0,0,0.28) 100%);
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-glossy:active {
+      transform: scale(0.97);
+    }
+
+    .vip-card {
+      background: linear-gradient(180deg, rgba(24, 26, 32, 0.88) 0%, rgba(14, 15, 19, 0.94) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(217, 168, 143, 0.28);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .vip-glass {
+      background: rgba(18, 20, 25, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(217, 168, 143, 0.26);
+    }
+
+    .cyan-glow {
+      box-shadow: 0 0 16px rgba(56, 224, 248, 0.28);
+    }
+
+    @keyframes bannerPop {
+      0% { opacity: 0; transform: translate(-50%, -62%) scale(0.9); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    .banner-animate {
+      animation: bannerPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes toastSlide {
+      0% { opacity: 0; transform: translate(-50%, -24px) scale(0.92); }
+      12% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      88% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
+    }
+    .toast-animate {
+      animation: toastSlide 3.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="w-screen h-screen overflow-hidden bg-[#0b0c0e] flex flex-col">
+
+  <!-- ==================== GLOBAL ACHIEVEMENT TOAST ==================== -->
+  <div id="achievement-toast" class="hidden-force pointer-events-none fixed top-3 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#171920] via-[#222530] to-[#171920] border border-[#d9a88f] shadow-[0_0_25px_rgba(217,168,143,0.35)] flex items-center gap-3 min-w-[260px] max-w-[92vw]">
+    <div id="toast-icon" class="w-10 h-10 rounded-xl bg-[#d9a88f]/15 border border-[#d9a88f]/45 flex items-center justify-center text-xl shrink-0">🏆</div>
+    <div class="text-left">
+      <div class="text-[10px] font-black uppercase tracking-widest text-[#38e0f8]">Achievement Unlocked</div>
+      <div id="toast-title" class="text-sm font-black text-white">First Blood</div>
+      <div id="toast-desc" class="text-[11px] text-zinc-300">Pot your first ball</div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. MAIN MENU SCREEN ==================== -->
+  <div id="main-menu" class="fixed inset-0 z-30 flex flex-col justify-between bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#1e212a] via-[#101216] to-[#08090b] p-3 sm:p-4 overflow-y-auto">
+    
+    <!-- Top Bar: Profile, Title & Quick Buttons -->
+    <div class="flex items-center justify-between gap-2 w-full max-w-6xl mx-auto">
+      <button type="button" id="btn-open-profile" class="flex items-center gap-2.5 vip-glass hover:bg-[#1e2129] rounded-2xl px-3 py-2 shadow-lg">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#e7bca5] via-[#c88d70] to-[#8f5c43] border border-white/25 flex items-center justify-center font-vip font-black text-[#120e0c] text-base shadow-inner pointer-events-none">
+          <span id="menu-avatar-letter">P</span>
+        </div>
+        <div class="text-left pointer-events-none">
+          <div class="flex items-center gap-1.5">
+            <span id="menu-player-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[95px] sm:max-w-[140px]">Player</span>
+            <svg class="w-3.5 h-3.5 text-[#d9a88f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          </div>
+          <div class="text-[11px] text-[#38e0f8] font-semibold" id="menu-winrate-badge">Win Rate: 0% (0W)</div>
+        </div>
+      </button>
+
+      <div class="text-center hidden md:block pointer-events-none">
+        <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#d9a88f]/15 border border-[#d9a88f]/35 text-[#e6bca6] text-[10px] font-bold uppercase tracking-widest mb-0.5">
+          VIP Slate Lounge • Pro Precision
+        </div>
+        <h1 class="font-vip text-2xl lg:text-3xl font-black tracking-wide bg-gradient-to-r from-white via-[#f2d2c2] to-[#38e0f8] bg-clip-text text-transparent drop-shadow">
+          8ballpoolfornoobs
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btn-open-install" class="flex items-center gap-1.5 bg-[#38e0f8]/15 hover:bg-[#38e0f8]/25 border border-[#38e0f8]/45 text-[#38e0f8] font-extrabold text-xs sm:text-sm px-3 py-2.5 rounded-xl shadow-lg">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span class="pointer-events-none hidden sm:inline">Install App</span>
+        </button>
+        <button type="button" id="btn-open-achievements" class="flex items-center gap-1.5 vip-glass hover:bg-[#1e2129] text-[#e6bca6] font-extrabold text-xs sm:text-sm px-3 py-2.5 rounded-xl shadow-lg">
+          <span class="pointer-events-none text-sm">🏆</span>
+          <span id="menu-ach-count" class="pointer-events-none">0/12</span>
+        </button>
+        <button type="button" id="btn-open-cues" class="flex items-center gap-1.5 bg-gradient-to-b from-[#e7bca5] to-[#b97e61] hover:from-[#f0cbb7] hover:to-[#c98c6e] text-[#140e0b] font-black text-xs sm:text-sm px-3 py-2.5 rounded-xl shadow-lg btn-glossy">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span class="pointer-events-none">Cues</span>
+        </button>
+        <button type="button" id="btn-open-settings" class="p-2.5 vip-glass hover:bg-[#1e2129] rounded-xl text-zinc-200 shadow-lg" title="Settings">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button type="button" id="btn-menu-mute" class="sound-toggle-btn p-2.5 vip-glass hover:bg-[#1e2129] rounded-xl text-zinc-200 shadow-lg" title="Mute/Unmute">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 sound-on-icon pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 sound-off-icon hidden text-rose-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Title -->
+    <div class="text-center md:hidden my-1 pointer-events-none">
+      <h1 class="font-vip text-xl sm:text-2xl font-black tracking-wide bg-gradient-to-r from-white via-[#f2d2c2] to-[#38e0f8] bg-clip-text text-transparent">
+        8ballpoolfornoobs
+      </h1>
+    </div>
+
+    <!-- Center 3 Mode Cards: VS AI, Daily Challenge, Free Play -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-6xl mx-auto my-auto py-1.5">
+      
+      <!-- 1. Play vs AI Card -->
+      <div class="vip-card rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#38e0f8]/15 border border-[#38e0f8]/35 text-[#38e0f8] text-[10px] font-bold uppercase tracking-wider">1v1 Match</span>
+            <span class="text-[11px] text-zinc-400 font-semibold">30s Clock</span>
+          </div>
+          <h2 class="font-vip text-base sm:text-lg font-black text-white mb-1">Play vs AI</h2>
+          <p class="text-[11px] text-zinc-400 mb-2.5">Official 8-Ball rules. Select opponent:</p>
+          
+          <div class="grid grid-cols-4 gap-1 mb-3" id="ai-diff-selector">
+            <button type="button" data-diff="beginner" class="diff-btn py-2 px-0.5 rounded-xl text-[11px] font-extrabold border transition bg-[#38e0f8]/20 border-[#38e0f8] text-[#38e0f8] shadow">
+              Beginner
+            </button>
+            <button type="button" data-diff="medium" class="diff-btn py-2 px-0.5 rounded-xl text-[11px] font-extrabold border transition bg-[#111318] border-white/10 text-zinc-400 hover:bg-[#1b1e26]">
+              Medium
+            </button>
+            <button type="button" data-diff="hard" class="diff-btn py-2 px-0.5 rounded-xl text-[11px] font-extrabold border transition bg-[#111318] border-white/10 text-zinc-400 hover:bg-[#1b1e26]">
+              Hard
+            </button>
+            <button type="button" data-diff="pro" class="diff-btn py-2 px-0.5 rounded-xl text-[11px] font-extrabold border transition bg-[#111318] border-white/10 text-zinc-400 hover:bg-[#1b1e26]">
+              Pro
+            </button>
+          </div>
+
+          <!-- Optional Call Pocket & Bank the 8 quick toggles -->
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <label class="flex-1 min-w-[105px] flex items-center justify-between bg-[#111318]/90 border border-white/10 rounded-xl px-2.5 py-1.5 cursor-pointer">
+              <span class="text-[10px] font-bold text-zinc-300">Call Pocket</span>
+              <input type="checkbox" id="menu-callpocket-toggle" class="w-3.5 h-3.5 accent-[#38e0f8]">
+            </label>
+            <label class="flex-1 min-w-[105px] flex items-center justify-between bg-[#111318]/90 border border-white/10 rounded-xl px-2.5 py-1.5 cursor-pointer">
+              <span class="text-[10px] font-bold text-zinc-300">Bank the 8</span>
+              <input type="checkbox" id="menu-bank8-toggle" class="w-3.5 h-3.5 accent-[#38e0f8]">
+            </label>
+          </div>
+        </div>
+
+        <button type="button" id="btn-start-ai" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#38e0f8] to-[#0ea5e9] hover:from-[#5ce8fc] hover:to-[#22b8fa] text-[#071318] font-black text-xs sm:text-sm shadow-lg cyan-glow btn-glossy flex items-center justify-center gap-1.5">
+          <span class="pointer-events-none">START VS AI</span>
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- 2. Calendar Daily Challenge Card -->
+      <div class="vip-card rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span id="daily-status-pill" class="px-2.5 py-0.5 rounded-full bg-[#d9a88f]/20 border border-[#d9a88f]/40 text-[#e6bca6] text-[10px] font-bold uppercase tracking-wider">NEW TODAY</span>
+            <span id="daily-date-label" class="text-[11px] text-[#38e0f8] font-extrabold">2026-12-16</span>
+          </div>
+          <h2 class="font-vip text-base sm:text-lg font-black text-white mb-1">Daily Challenge</h2>
+          <p id="daily-challenge-desc" class="text-[11px] text-zinc-400 mb-2.5">Clear today's custom VIP rack within the shot limit!</p>
+
+          <div class="bg-[#111318]/90 rounded-xl p-2.5 border border-white/10 mb-3 flex items-center justify-between text-[11px]">
+            <div>
+              <div class="text-zinc-400 font-semibold">Shot Limit</div>
+              <div id="daily-shot-limit-label" class="font-black text-[#e6bca6] text-xs">4 Shots</div>
+            </div>
+            <div class="text-right">
+              <div class="text-zinc-400 font-semibold">Daily Streak</div>
+              <div id="daily-streak-label" class="font-black text-[#38e0f8] text-xs">0 Completed</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-start-daily" class="w-full py-3 rounded-2xl bg-gradient-to-b from-[#e7bca5] to-[#b5795c] hover:from-[#f2cdb9] hover:to-[#c78869] text-[#140d0a] font-black text-xs sm:text-sm shadow-lg btn-glossy flex items-center justify-center gap-1.5">
+          <span class="pointer-events-none">PLAY DAILY RACK</span>
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- 3. Free Play Card -->
+      <div class="vip-card rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">Practice</span>
+            <span class="text-[11px] text-zinc-400 font-semibold">Unlimited</span>
+          </div>
+          <h2 class="font-vip text-base sm:text-lg font-black text-white mb-1">Free Play</h2>
+          <p class="text-[11px] text-zinc-400 mb-2.5">Practice rail banks, combos, and cue ball control freely.</p>
+
+          <div class="flex items-center justify-between bg-[#111318]/90 rounded-xl p-2.5 border border-white/10 mb-3">
+            <span class="text-xs font-bold text-zinc-300">Table Slate:</span>
+            <div class="flex items-center gap-2" id="menu-felt-picker">
+              <button type="button" data-felt="black" class="felt-dot w-6 h-6 rounded-full bg-[#242830] ring-2 ring-[#38e0f8] shadow" title="VIP Slate Black"></button>
+              <button type="button" data-felt="blue" class="felt-dot w-6 h-6 rounded-full bg-[#134e8e] opacity-75 hover:opacity-100 shadow" title="Midnight Blue"></button>
+              <button type="button" data-felt="green" class="felt-dot w-6 h-6 rounded-full bg-[#156336] opacity-75 hover:opacity-100 shadow" title="Club Emerald"></button>
+              <button type="button" data-felt="red" class="felt-dot w-6 h-6 rounded-full bg-[#7c1d21] opacity-75 hover:opacity-100 shadow" title="Crimson Velvet"></button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-start-freeplay" class="w-full py-3 rounded-2xl bg-gradient-to-b from-zinc-700 to-zinc-900 hover:from-zinc-600 hover:to-zinc-800 border border-[#d9a88f]/40 text-white font-black text-xs sm:text-sm shadow-lg btn-glossy flex items-center justify-center gap-1.5">
+          <span class="pointer-events-none">ENTER FREE PLAY</span>
+          <svg class="w-4 h-4 pointer-events-none text-[#38e0f8]" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Equipped Cue & No-Guidelines Bar -->
+    <div class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 vip-glass rounded-2xl px-4 py-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-zinc-400 font-semibold">Equipped Cue:</span>
+        <span id="menu-equipped-cue" class="font-extrabold text-[#e6bca6]">Standard Noob Cue</span>
+        <button type="button" id="btn-bottom-cues" class="text-[#38e0f8] hover:underline font-bold ml-1 px-2 py-0.5 rounded bg-[#38e0f8]/10 border border-[#38e0f8]/25">Change</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="inline-flex items-center gap-2 cursor-pointer py-0.5">
+          <input type="checkbox" id="menu-noguidelines-toggle" class="w-4 h-4 rounded accent-[#38e0f8]">
+          <span class="font-bold text-zinc-200">No Guidelines Mode</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. IN-GAME SCREEN ==================== -->
+  <div id="game-screen" class="hidden-force w-full h-full flex flex-col justify-between bg-[#0b0c0e] relative">
+    
+    <!-- TOP VIP GLASSMORPHIC HUD BAR -->
+    <header class="w-full h-14 sm:h-16 bg-gradient-to-b from-[#171920] to-[#0e1014] border-b border-[#d9a88f]/25 px-2 sm:px-4 flex items-center justify-between z-20 shrink-0">
+      
+      <!-- Left: Player Profile, Shot Clock Ring & Ball Group -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0 pointer-events-none">
+        <div class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.5" fill="#161922" stroke="#2c313f" stroke-width="3" />
+            <circle id="player-timer-ring" cx="18" cy="18" r="15.5" fill="none" stroke="#38e0f8" stroke-width="3" stroke-dasharray="97.4" stroke-dashoffset="0" stroke-linecap="round" />
+          </svg>
+          <span id="hud-player-letter" class="absolute font-vip font-black text-[#38e0f8] text-sm">P</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="hud-player-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[85px] sm:max-w-[130px]">Player</span>
+            <span id="hud-player-group-label" class="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-[#38e0f8]/15 border border-[#38e0f8]/30 text-[#38e0f8] uppercase">OPEN</span>
+          </div>
+          <div id="hud-player-balls" class="flex items-center gap-1 mt-1 h-4"></div>
+        </div>
+      </div>
+
+      <!-- Center: Pause, Replay, Re-Rack/Retry & Cue Ball Spin Selector -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btn-pause" class="p-2.5 rounded-xl bg-[#181b23] hover:bg-[#232733] border border-white/15 text-zinc-200 shadow" title="Pause">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+
+        <button type="button" id="replay-btn" disabled class="px-2.5 py-2 rounded-xl bg-[#181b23] hover:bg-[#232733] disabled:opacity-35 border border-white/15 text-[#38e0f8] font-extrabold text-xs flex items-center gap-1 shadow" title="Instant Replay">
+          <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span class="hidden md:inline pointer-events-none">Replay</span>
+        </button>
+
+        <button type="button" id="rerack-btn" class="hidden-force px-2.5 py-2 rounded-xl bg-[#1e293b] hover:bg-[#29384f] border border-[#38e0f8]/40 text-[#38e0f8] font-extrabold text-xs shadow">
+          Re-Rack
+        </button>
+
+        <!-- Cue Ball Spin (English) Button -->
+        <button type="button" id="spin-hud-btn" class="relative w-10 h-10 rounded-full bg-gradient-to-br from-white to-zinc-300 border-2 border-[#d9a88f] shadow-inner flex items-center justify-center shrink-0" title="Cue Ball Spin (English)">
+          <span id="spin-hud-dot" class="w-2.5 h-2.5 rounded-full bg-rose-600 shadow-sm pointer-events-none"></span>
+        </button>
+      </div>
+
+      <!-- Right: AI Opponent Profile OR Daily Shots Remaining -->
+      <div id="hud-ai-container" class="flex items-center gap-2 sm:gap-3 min-w-0 pointer-events-none">
+        <div class="min-w-0 text-right">
+          <div class="flex items-center justify-end gap-1.5">
+            <span id="hud-ai-group-label" class="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-[#d9a88f]/15 border border-[#d9a88f]/30 text-[#e6bca6] uppercase">OPEN</span>
+            <span id="hud-ai-name" class="font-extrabold text-xs sm:text-sm text-white truncate max-w-[95px] sm:max-w-[140px]">AI (Beginner)</span>
+          </div>
+          <div id="hud-ai-balls" class="flex items-center justify-end gap-1 mt-1 h-4"></div>
+        </div>
+        <div id="hud-ai-avatar-wrap" class="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0 flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.5" fill="#161922" stroke="#2c313f" stroke-width="3" />
+            <circle id="ai-timer-ring" cx="18" cy="18" r="15.5" fill="none" stroke="#d9a88f" stroke-width="3" stroke-dasharray="97.4" stroke-dashoffset="0" stroke-linecap="round" />
+          </svg>
+          <span id="hud-ai-badge-text" class="absolute font-black text-[#e6bca6] text-xs">AI</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SPIN POPOVER -->
+    <div id="spin-popover" class="hidden-force fixed top-16 left-1/2 -translate-x-1/2 z-30 bg-[#14161d]/95 border border-[#d9a88f]/45 rounded-3xl p-4 shadow-2xl backdrop-blur-md flex flex-col items-center">
+      <div class="flex items-center justify-between w-full mb-2 gap-4">
+        <span class="text-xs font-extrabold text-[#e6bca6] uppercase tracking-wider">Cue Ball Spin</span>
+        <button type="button" id="btn-reset-spin" class="text-[11px] font-bold text-[#38e0f8] hover:underline px-2 py-0.5">Reset</button>
+      </div>
+      <div id="spin-pad" class="relative w-28 h-28 rounded-full bg-gradient-to-br from-white via-zinc-100 to-zinc-300 border-4 border-[#d9a88f]/70 shadow-inner cursor-crosshair flex items-center justify-center">
+        <div class="absolute w-full h-[1px] bg-zinc-400/35 pointer-events-none"></div>
+        <div class="absolute h-full w-[1px] bg-zinc-400/35 pointer-events-none"></div>
+        <div id="spin-pad-dot" class="w-4 h-4 rounded-full bg-rose-600 border-2 border-white shadow-md pointer-events-none"></div>
+      </div>
+      <div class="mt-2 text-[11px] font-semibold text-zinc-300" id="spin-readout">Center Hit (No Spin)</div>
+      <button type="button" id="btn-close-spin" class="mt-2.5 w-full py-2 rounded-xl bg-gradient-to-r from-[#38e0f8] to-[#0ea5e9] text-xs font-black text-[#071318]">Done</button>
+    </div>
+
+    <!-- MAIN ARENA: POWER SLIDER + TABLE CANVAS + FINE-TUNE WHEEL -->
+    <main id="arena-container" class="flex-1 w-full h-full flex items-center justify-between px-1.5 sm:px-3 py-1.5 gap-1.5 sm:gap-3 overflow-hidden relative">
+      
+      <!-- POWER SLIDER CONTROL -->
+      <div id="power-control-wrapper" class="order-1 h-[84%] max-h-[340px] w-12 sm:w-14 vip-glass rounded-2xl p-1.5 flex flex-col items-center justify-between shadow-xl shrink-0 z-10">
+        <span class="text-[9px] font-black text-[#d9a88f] uppercase tracking-tighter pointer-events-none">PWR</span>
+        <div id="power-track" class="relative flex-1 w-full my-1.5 rounded-xl bg-[#0a0b0e] border border-white/10 overflow-hidden cursor-ns-resize flex flex-col justify-start">
+          <div id="power-fill" class="w-full h-0 bg-gradient-to-b from-[#38e0f8] via-[#d9a88f] to-rose-500 opacity-85 pointer-events-none"></div>
+          <div id="power-handle" class="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-8 rounded-lg bg-gradient-to-b from-[#f0cbb7] to-[#b5795c] border border-white/60 shadow-md flex items-center justify-center pointer-events-none">
+            <div class="w-4 h-0.5 bg-[#140e0b]/80 rounded"></div>
+          </div>
+        </div>
+        <span id="power-pct-label" class="text-[10px] font-extrabold text-zinc-200 pointer-events-none">0%</span>
+      </div>
+
+      <!-- CENTER CANVAS WRAPPER -->
+      <div id="canvas-wrapper" class="order-2 flex-1 h-full flex items-center justify-center relative overflow-hidden">
+        <canvas id="pool-canvas" class="rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.85)] block"></canvas>
+
+        <!-- Dynamic Status / Foul / Turn Banner -->
+        <div id="status-banner" class="hidden-force pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-5 py-2.5 rounded-2xl bg-[#14161e]/95 border border-[#38e0f8]/55 shadow-[0_0_30px_rgba(56,224,248,0.22)] text-center">
+          <div id="status-banner-title" class="font-vip text-base sm:text-xl font-black text-white tracking-wide">YOUR TURN</div>
+          <div id="status-banner-sub" class="text-xs font-semibold text-[#38e0f8] mt-0.5">Break Shot — Place cue ball in kitchen</div>
+        </div>
+
+        <!-- Replay Mode Indicator Badge -->
+        <div id="replay-badge" class="hidden-force absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-rose-700/95 border border-rose-300/40 text-white font-black text-xs tracking-wider shadow-lg flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-white animate-ping pointer-events-none"></span>
+          <span class="pointer-events-none">INSTANT REPLAY</span>
+          <button type="button" id="btn-stop-replay" class="ml-2 px-2 py-0.5 rounded bg-black/35 hover:bg-black/55 text-[10px]">Exit</button>
+        </div>
+
+        <!-- Rule / Helper Pill at Bottom of Table -->
+        <div id="table-rule-pill" class="hidden-force pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-full bg-[#12151c]/95 border border-[#38e0f8]/60 text-[#38e0f8] font-black text-[11px] sm:text-xs shadow-lg whitespace-nowrap">
+          BALL IN HAND — Drag white cue ball to place
+        </div>
+
+        <!-- Live Power & Spin Telemetry Pill -->
+        <div id="shot-telemetry-pill" class="hidden-force pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-[#12151c]/90 border border-[#d9a88f]/45 text-[#e6bca6] font-extrabold text-[10px] sm:text-[11px] tracking-wider shadow-lg whitespace-nowrap">
+          PREVIEW 55% • CENTER HIT
+        </div>
+      </div>
+
+      <!-- FINE-TUNE AIMING WHEEL -->
+      <div id="finetune-control-wrapper" class="order-3 h-[84%] max-h-[340px] w-12 sm:w-14 vip-glass rounded-2xl p-1.5 flex flex-col items-center justify-between shadow-xl shrink-0 z-10">
+        <span class="text-[9px] font-black text-[#38e0f8] uppercase tracking-tighter pointer-events-none">AIM</span>
+        <div id="finetune-wheel" class="relative flex-1 w-full my-1.5 rounded-xl bg-[#0a0b0e] border border-white/10 overflow-hidden cursor-ns-resize flex flex-col items-center justify-evenly">
+          <div class="w-5 h-[2px] bg-zinc-700 rounded pointer-events-none"></div>
+          <div class="w-6 h-[2px] bg-[#d9a88f]/70 rounded pointer-events-none"></div>
+          <div class="w-5 h-[2px] bg-zinc-700 rounded pointer-events-none"></div>
+          <div class="w-6 h-[2px] bg-[#38e0f8] rounded pointer-events-none"></div>
+          <div class="w-5 h-[2px] bg-zinc-700 rounded pointer-events-none"></div>
+          <div class="w-6 h-[2px] bg-[#d9a88f]/70 rounded pointer-events-none"></div>
+          <div class="w-5 h-[2px] bg-zinc-700 rounded pointer-events-none"></div>
+        </div>
+        <span class="text-[9px] font-extrabold text-zinc-300 pointer-events-none">FINE</span>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== 3. MODALS ==================== -->
+
+  <!-- ACHIEVEMENTS MODAL -->
+  <div id="achievements-modal" class="hidden-force fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-[#14161d] border border-[#d9a88f]/35 rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-vip text-lg font-black text-white">VIP Lounge Trophies & Achievements</h3>
+          <p id="ach-modal-subtitle" class="text-xs text-[#38e0f8]">Unlocked 0 of 12 trophies</p>
+        </div>
+        <button type="button" data-close-modal="achievements-modal" class="w-9 h-9 rounded-xl bg-[#202430] hover:bg-[#2b3040] text-zinc-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="achievements-list-container" class="p-4 modal-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- CUE SHOP MODAL -->
+  <div id="cue-modal" class="hidden-force fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-[#14161d] border border-[#d9a88f]/35 rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-vip text-lg font-black text-white">VIP Cue Armory</h3>
+          <p class="text-xs text-zinc-400">All cues unlocked free — equip to boost force, multi-rail projection & spin.</p>
+        </div>
+        <button type="button" data-close-modal="cue-modal" class="w-9 h-9 rounded-xl bg-[#202430] hover:bg-[#2b3040] text-zinc-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="cue-list-container" class="p-4 modal-scroll space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE & STATS MODAL -->
+  <div id="profile-modal" class="hidden-force fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#14161d] border border-[#d9a88f]/35 rounded-3xl w-full max-w-md p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-vip text-lg font-black text-white">Player Record</h3>
+        <button type="button" data-close-modal="profile-modal" class="w-9 h-9 rounded-xl bg-[#202430] hover:bg-[#2b3040] text-zinc-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+      
+      <label class="block text-xs font-bold text-zinc-400 uppercase mb-1">Display Name</label>
+      <div class="flex gap-2 mb-5">
+        <input id="profile-name-input" type="text" maxlength="16" placeholder="Enter your name" class="flex-1 bg-[#0c0d11] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-[#38e0f8]">
+        <button type="button" id="btn-save-name" class="px-4 py-2.5 rounded-xl bg-[#38e0f8] hover:bg-[#5ce8fc] text-[#071318] font-black text-xs">Save</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-2">
+        <div class="bg-[#0c0d11] border border-white/10 rounded-2xl p-3 text-center">
+          <div id="stat-played" class="text-2xl font-black text-white">0</div>
+          <div class="text-[11px] font-bold text-zinc-400 uppercase">Matches Played</div>
+        </div>
+        <div class="bg-[#0c0d11] border border-white/10 rounded-2xl p-3 text-center">
+          <div id="stat-wins" class="text-2xl font-black text-[#38e0f8]">0</div>
+          <div class="text-[11px] font-bold text-zinc-400 uppercase">Matches Won</div>
+        </div>
+        <div class="bg-[#0c0d11] border border-white/10 rounded-2xl p-3 text-center">
+          <div id="stat-winpct" class="text-2xl font-black text-[#e6bca6]">0%</div>
+          <div class="text-[11px] font-bold text-zinc-400 uppercase">Win Percentage</div>
+        </div>
+        <div class="bg-[#0c0d11] border border-white/10 rounded-2xl p-3 text-center">
+          <div id="stat-potted" class="text-2xl font-black text-emerald-400">0</div>
+          <div class="text-[11px] font-bold text-zinc-400 uppercase">Balls Potted</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="hidden-force fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#14161d] border border-[#d9a88f]/35 rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3 max-h-[90vh] modal-scroll">
+      <div class="flex items-center justify-between">
+        <h3 class="font-vip text-lg font-black text-white">VIP Lounge Settings & Rules</h3>
+        <button type="button" data-close-modal="settings-modal" class="w-9 h-9 rounded-xl bg-[#202430] hover:bg-[#2b3040] text-zinc-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <label class="flex items-center justify-between bg-[#0c0d11] p-3 rounded-2xl border border-white/10 cursor-pointer">
+        <div>
+          <div class="text-sm font-bold text-white">Call Every Pocket</div>
+          <div class="text-[11px] text-zinc-400">Tap a target pocket before each shot</div>
+        </div>
+        <input type="checkbox" id="settings-callpocket" class="w-5 h-5 accent-[#38e0f8]">
+      </label>
+
+      <label class="flex items-center justify-between bg-[#0c0d11] p-3 rounded-2xl border border-white/10 cursor-pointer">
+        <div>
+          <div class="text-sm font-bold text-white">Bank the 8-Ball</div>
+          <div class="text-[11px] text-zinc-400">8-Ball must hit a cushion before pocketing</div>
+        </div>
+        <input type="checkbox" id="settings-bank8" class="w-5 h-5 accent-[#38e0f8]">
+      </label>
+
+      <div class="flex items-center justify-between bg-[#0c0d11] p-3 rounded-2xl border border-white/10">
+        <div>
+          <div class="text-sm font-bold text-white">Power Bar Side</div>
+          <div class="text-[11px] text-zinc-400">Left or Right hand layout</div>
+        </div>
+        <div class="flex bg-[#1a1d26] rounded-xl p-1 gap-1 border border-white/10">
+          <button type="button" id="opt-power-left" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#38e0f8] text-[#071318]">Left</button>
+          <button type="button" id="opt-power-right" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-zinc-300">Right</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between bg-[#0c0d11] p-3 rounded-2xl border border-white/10">
+        <div>
+          <div class="text-sm font-bold text-white">Table Slate Color</div>
+          <div class="text-[11px] text-zinc-400">Tournament worsted cloth</div>
+        </div>
+        <div class="flex gap-2" id="settings-felt-picker">
+          <button type="button" data-felt="black" class="w-7 h-7 rounded-full bg-[#242830] border-2 border-white/70"></button>
+          <button type="button" data-felt="blue" class="w-7 h-7 rounded-full bg-[#134e8e] border-2 border-white/70"></button>
+          <button type="button" data-felt="green" class="w-7 h-7 rounded-full bg-[#156336] border-2 border-white/70"></button>
+          <button type="button" data-felt="red" class="w-7 h-7 rounded-full bg-[#7c1d21] border-2 border-white/70"></button>
+        </div>
+      </div>
+
+      <label class="flex items-center justify-between bg-[#0c0d11] p-3 rounded-2xl border border-white/10 cursor-pointer">
+        <div>
+          <div class="text-sm font-bold text-white">No Guidelines Mode</div>
+          <div class="text-[11px] text-zinc-400">Hide trajectory prediction lines</div>
+        </div>
+        <input type="checkbox" id="settings-noguidelines" class="w-5 h-5 accent-[#38e0f8]">
+      </label>
+
+      <label class="flex items-center justify-between bg-[#0c0d11] p-3 rounded-2xl border border-white/10 cursor-pointer">
+        <div>
+          <div class="text-sm font-bold text-white">Haptic Vibration</div>
+          <div class="text-[11px] text-zinc-400">Vibrate on break & potted balls</div>
+        </div>
+        <input type="checkbox" id="settings-vibrate" checked class="w-5 h-5 accent-[#38e0f8]">
+      </label>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pause-modal" class="hidden-force fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#14161d] border border-[#d9a88f]/35 rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-2.5 text-center">
+      <h3 class="font-vip text-xl font-black text-white">Match Paused</h3>
+      <p class="text-xs text-[#38e0f8] pb-1">8ballpoolfornoobs</p>
+      
+      <button type="button" data-close-modal="pause-modal" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#38e0f8] to-[#0ea5e9] text-[#071318] font-black text-sm">Resume Match</button>
+      <button type="button" id="btn-pause-cues" class="w-full py-3 rounded-2xl bg-[#1e212b] hover:bg-[#282c38] text-[#e6bca6] font-extrabold text-sm">Switch Cue Stick</button>
+      <button type="button" id="btn-pause-settings" class="w-full py-3 rounded-2xl bg-[#1e212b] hover:bg-[#282c38] text-zinc-200 font-extrabold text-sm">Settings & Rules</button>
+      <button type="button" id="btn-pause-restart" class="w-full py-3 rounded-2xl bg-[#1e212b] hover:bg-[#282c38] text-emerald-400 font-extrabold text-sm">Restart / Retry Rack</button>
+      <button type="button" id="btn-pause-quit" class="w-full py-3 rounded-2xl bg-rose-950/50 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 font-extrabold text-sm">Quit to Main Menu</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="hidden-force fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#14161d] border border-[#38e0f8]/45 rounded-3xl w-full max-w-md p-6 shadow-2xl text-center">
+      <div id="gameover-badge" class="inline-block px-3 py-1 rounded-full bg-[#38e0f8]/15 text-[#38e0f8] text-xs font-black uppercase tracking-wider mb-2">MATCH COMPLETE</div>
+      <h2 id="gameover-title" class="font-vip text-3xl font-black text-white mb-1">YOU WIN!</h2>
+      <p id="gameover-reason" class="text-sm text-zinc-300 mb-6">You legally pocketed the 8-Ball!</p>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="button" id="btn-gameover-again" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-[#38e0f8] to-[#0ea5e9] hover:from-[#5ce8fc] hover:to-[#22b8fa] text-[#071318] font-black text-sm shadow-lg cyan-glow btn-glossy">
+          PLAY AGAIN
+        </button>
+        <button type="button" id="btn-gameover-menu" class="flex-1 py-3.5 rounded-2xl bg-[#1e212b] hover:bg-[#282c38] text-zinc-200 font-extrabold text-sm">
+          MAIN MENU
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL STANDALONE APP MODAL -->
+  <div id="install-modal" class="hidden-force fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#14161d] border border-[#d9a88f]/40 rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4 max-h-[90vh] modal-scroll">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="install-app-preview-icon" alt="App Icon" class="w-10 h-10 rounded-xl border border-[#d9a88f]/60 shadow" />
+          <div>
+            <h3 class="font-vip text-lg font-black text-white">Install Standalone App</h3>
+            <p class="text-[11px] text-[#38e0f8] font-semibold">Full-Screen Landscape • Offline Ready</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="install-modal" class="w-9 h-9 rounded-xl bg-[#202430] hover:bg-[#2b3040] text-zinc-200 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <button type="button" id="btn-download-html" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#38e0f8] to-[#0ea5e9] hover:from-[#5ce8fc] hover:to-[#22b8fa] text-[#071318] font-black text-sm shadow-lg cyan-glow btn-glossy flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+        <span class="pointer-events-none">DOWNLOAD index.html</span>
+      </button>
+
+      <div class="space-y-2.5 text-xs text-zinc-300 bg-[#0c0d11] border border-white/10 rounded-2xl p-3.5">
+        <div class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-[#d9a88f]/20 border border-[#d9a88f]/50 text-[#e6bca6] font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div><strong class="text-white">Download <code class="text-[#38e0f8]">index.html</code>:</strong> Tap the button above to save the self-contained game file to your phone.</div>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-[#d9a88f]/20 border border-[#d9a88f]/50 text-[#e6bca6] font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <div><strong class="text-white">Host in 10 seconds:</strong> Drop <code class="text-[#38e0f8]">index.html</code> onto <span class="text-[#e6bca6] font-bold">app.netlify.com/drop</span> (no account required) to get your permanent app link.</div>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-[#d9a88f]/20 border border-[#d9a88f]/50 text-[#e6bca6] font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <div><strong class="text-white">Add to Home Screen:</strong> Open your link in <span class="text-[#38e0f8] font-bold">Safari (iOS)</span> → Share → <em>Add to Home Screen</em>, or <span class="text-[#38e0f8] font-bold">Chrome (Android)</span> → Menu (⋮) → <em>Install App</em>. Runs full-screen and offline!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 8BALLPOOLFORNOOBS - DARK LUXURY VIP CLUB EDITION
+ * Slate Charcoal Felt, Rose-Gold Rails, Neon Cyan Guidelines & Full Feature Set
+ * ============================================================================
+ */
+
+/* -------------------- 1. CUES, VIP SLATE THEMES, ACHIEVEMENTS & STORAGE -------------------- */
+const CUES = [
+  {
+    id: 'noob',
+    name: 'Standard Noob Cue',
+    desc: 'Classic maple shaft with matte-black grip and balanced feedback.',
+    power: 6,
+    aim: 5,
+    spin: 5,
+    shaftColor: '#e9d5b7',
+    buttColor: '#181a20',
+    accentColor: '#d9a88f',
+    inlayColor: '#38e0f8'
+  },
+  {
+    id: 'maple',
+    name: 'Rose Gold Club Cue',
+    desc: 'Hand-turned ash shaft with brushed rose-gold collar and crisp spin.',
+    power: 7,
+    aim: 7,
+    spin: 7,
+    shaftColor: '#f3e1c7',
+    buttColor: '#14151a',
+    accentColor: '#e7bca5',
+    inlayColor: '#f2d2c2'
+  },
+  {
+    id: 'carbon',
+    name: 'Obsidian Carbon Pro',
+    desc: 'Low-deflection carbon core with 2-rail cyan bank projection.',
+    power: 8,
+    aim: 9,
+    spin: 8,
+    shaftColor: '#cbd5e1',
+    buttColor: '#0b0c10',
+    accentColor: '#38e0f8',
+    inlayColor: '#7dd3fc'
+  },
+  {
+    id: 'dragon',
+    name: 'Sovereign Rose-Gold',
+    desc: 'Executive lounge cue with inlaid rose-gold diamonds and heavy break power.',
+    power: 10,
+    aim: 9,
+    spin: 9,
+    shaftColor: '#f8e7cf',
+    buttColor: '#291518',
+    accentColor: '#e7bca5',
+    inlayColor: '#38e0f8'
+  },
+  {
+    id: 'galaxy',
+    name: 'VIP Lounge Grandmaster',
+    desc: 'Maxed Force, Maxed Multi-Rail Cyan Aim Lines, and Maximum English Spin.',
+    power: 10,
+    aim: 10,
+    spin: 10,
+    shaftColor: '#f8fafc',
+    buttColor: '#111827',
+    accentColor: '#38e0f8',
+    inlayColor: '#e7bca5'
+  }
+];
+
+const FELT_THEMES = {
+  black: { main: '#252830', dark: '#14161b', light: '#353a46', rail: '#16181e', railMid: '#242730', railTrim: '#0b0c0f' },
+  blue:  { main: '#134c8a', dark: '#092647', light: '#1d68b8', rail: '#16181e', railMid: '#242730', railTrim: '#0b0c0f' },
+  green: { main: '#156135', dark: '#0a331b', light: '#1f8048', rail: '#16181e', railMid: '#242730', railTrim: '#0b0c0f' },
+  red:   { main: '#7a1c20', dark: '#420d10', light: '#9e262b', rail: '#16181e', railMid: '#242730', railTrim: '#0b0c0f' }
+};
+
+const ACHIEVEMENTS_LIST = [
+  { id: 'first_blood',   icon: '🎱', title: 'First Blood',   desc: 'Pot your first ball in any mode.' },
+  { id: 'pool_shark',    icon: '🦈', title: 'Pool Shark',    desc: 'Win your first match against the AI.' },
+  { id: 'clean_sweep',   icon: '✨', title: 'Clean Sweep',   desc: 'Win an AI match without committing a single foul.' },
+  { id: 'bank_teller',   icon: '📐', title: 'Bank Teller',   desc: 'Pot a ball after it bounces off a cushion.' },
+  { id: 'combo_master',  icon: '💥', title: 'Combo Master',  desc: 'Pot a ball via a ball-to-ball combination shot.' },
+  { id: 'break_run',     icon: '🔥', title: 'Break & Run',   desc: 'Pot 3 or more balls in a single turn streak.' },
+  { id: 'spin_doctor',   icon: '🌀', title: 'Spin Doctor',   desc: 'Pot a ball using Topspin or Backspin.' },
+  { id: 'called_it',     icon: '🎯', title: 'Called It!',    desc: 'Win a match with Call Every Pocket enabled.' },
+  { id: 'rail_artist',   icon: '🏛️', title: 'Rail Artist',   desc: 'Win a match with Bank the 8-Ball enabled.' },
+  { id: 'daily_regular', icon: '📅', title: 'Daily Regular', desc: 'Complete your first Daily Challenge.' },
+  { id: 'hat_trick',     icon: '🎩', title: 'Hat Trick',     desc: 'Complete Daily Challenges on 3 different calendar days.' },
+  { id: 'grandmaster',   icon: '👑', title: 'Grandmaster',   desc: 'Defeat the Pro AI in a full match.' }
+];
+
+const BALL_COLORS = {
+  0:  '#f7f5f0',
+  1:  '#eab308',
+  2:  '#2563eb',
+  3:  '#dc2626',
+  4:  '#7c3aed',
+  5:  '#ea580c',
+  6:  '#16a34a',
+  7:  '#991b1b',
+  8:  '#12141a',
+  9:  '#eab308',
+  10: '#2563eb',
+  11: '#dc2626',
+  12: '#7c3aed',
+  13: '#ea580c',
+  14: '#16a34a',
+  15: '#991b1b'
+};
+
+const DEFAULT_USER_DATA = {
+  name: 'Player',
+  cueId: 'noob',
+  feltColor: 'black',
+  powerSide: 'left',
+  noGuidelines: false,
+  callPocket: false,
+  bankThe8: false,
+  muted: false,
+  vibrate: true,
+  difficulty: 'beginner',
+  stats: { played: 0, wins: 0, potted: 0 },
+  achievements: [],
+  dailyCompletedDates: []
+};
+
+let userData = loadUserData();
+
+function loadUserData() {
+  try {
+    const raw = localStorage.getItem('8ballpoolfornoobs_vip_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        ...DEFAULT_USER_DATA,
+        ...parsed,
+        stats: { ...DEFAULT_USER_DATA.stats, ...(parsed.stats || {}) },
+        achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+        dailyCompletedDates: Array.isArray(parsed.dailyCompletedDates) ? parsed.dailyCompletedDates : []
+      };
+    }
+  } catch (e) {}
+  return {
+    ...DEFAULT_USER_DATA,
+    stats: { ...DEFAULT_USER_DATA.stats },
+    achievements: [],
+    dailyCompletedDates: []
+  };
+}
+
+function saveUserData() {
+  try {
+    localStorage.setItem('8ballpoolfornoobs_vip_v1', JSON.stringify(userData));
+  } catch (e) {}
+}
+
+function getEquippedCue() {
+  return CUES.find(c => c.id === userData.cueId) || CUES[0];
+}
+
+/* -------------------- 2. ACHIEVEMENTS ENGINE & TOAST QUEUE -------------------- */
+let toastQueue = [];
+let toastActive = false;
+
+function unlockAchievement(id) {
+  if (userData.achievements.includes(id)) return;
+  const ach = ACHIEVEMENTS_LIST.find(a => a.id === id);
+  if (!ach) return;
+
+  userData.achievements.push(id);
+  saveUserData();
+  updateAchievementsCountUI();
+
+  toastQueue.push(ach);
+  processToastQueue();
+}
+
+function processToastQueue() {
+  if (toastActive || toastQueue.length === 0) return;
+  toastActive = true;
+  const ach = toastQueue.shift();
+
+  const toastEl = document.getElementById('achievement-toast');
+  document.getElementById('toast-icon').textContent = ach.icon;
+  document.getElementById('toast-title').textContent = ach.title;
+  document.getElementById('toast-desc').textContent = ach.desc;
+
+  toastEl.classList.remove('hidden-force', 'toast-animate');
+  void toastEl.offsetWidth;
+  toastEl.classList.add('toast-animate');
+  playSound('pocket', 0.9);
+  triggerHaptic([35, 30, 60]);
+
+  setTimeout(() => {
+    toastEl.classList.add('hidden-force');
+    toastActive = false;
+    processToastQueue();
+  }, 3500);
+}
+
+function updateAchievementsCountUI() {
+  const count = userData.achievements.length;
+  const total = ACHIEVEMENTS_LIST.length;
+  const badge = document.getElementById('menu-ach-count');
+  if (badge) badge.textContent = `${count}/${total}`;
+  const sub = document.getElementById('ach-modal-subtitle');
+  if (sub) sub.textContent = `Unlocked ${count} of ${total} parlor trophies`;
+}
+
+function renderAchievementsModal() {
+  updateAchievementsCountUI();
+  const container = document.getElementById('achievements-list-container');
+  container.innerHTML = '';
+
+  ACHIEVEMENTS_LIST.forEach(ach => {
+    const unlocked = userData.achievements.includes(ach.id);
+    const card = document.createElement('div');
+    card.className = `p-3 rounded-2xl border flex items-center gap-3 ${
+      unlocked
+        ? 'bg-[#1c1f29] border-[#d9a88f]/65 shadow-md'
+        : 'bg-[#0d0e13]/85 border-white/10 opacity-55'
+    }`;
+
+    card.innerHTML = `
+      <div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0 ${
+        unlocked ? 'bg-[#d9a88f]/15 border border-[#d9a88f]/45' : 'bg-black/40 grayscale'
+      }">${ach.icon}</div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="font-extrabold text-xs sm:text-sm text-white truncate">${ach.title}</span>
+          <span class="text-[9px] font-black px-1.5 py-0.5 rounded uppercase ${
+            unlocked ? 'bg-[#38e0f8]/20 text-[#38e0f8]' : 'bg-zinc-900 text-zinc-500'
+          }">${unlocked ? 'Unlocked' : 'Locked'}</span>
+        </div>
+        <p class="text-[11px] text-zinc-400 mt-0.5 leading-snug">${ach.desc}</p>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+/* -------------------- 3. CALENDAR-SEEDED DAILY CHALLENGE ENGINE -------------------- */
+function getTodayCalendarInfo() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const dateStr = `${y}-${m}-${d}`;
+  const seed = y * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  return { dateStr, seed };
+}
+
+function mulberry32(a) {
+  return function () {
+    let t = (a += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function generateDailyChallengeScenario() {
+  const { dateStr, seed } = getTodayCalendarInfo();
+  const rng = mulberry32(seed);
+
+  const objectCount = 3 + Math.floor(rng() * 3); // 3 to 5 target balls + 8-ball
+  const shotLimit = objectCount + 1;
+
+  // Deterministic cue ball placement on left half
+  const cueX = 140 + rng() * 180;
+  const cueY = 95 + rng() * (TABLE_H - 190);
+  const placed = [{ id: 0, x: cueX, y: cueY }];
+
+  // Pick distinct solid ball IDs 1..7 for clean clearance challenge
+  const poolIds = [1, 2, 3, 4, 5, 6, 7];
+  for (let i = poolIds.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [poolIds[i], poolIds[j]] = [poolIds[j], poolIds[i]];
+  }
+  const chosenIds = poolIds.slice(0, objectCount);
+
+  // Place object balls in tactical lanes near pockets / bank angles
+  const pocketAnchors = [
+    { x: 115, y: 80 },
+    { x: TABLE_W / 2, y: 78 },
+    { x: TABLE_W - 115, y: 80 },
+    { x: 115, y: TABLE_H - 80 },
+    { x: TABLE_W / 2, y: TABLE_H - 78 },
+    { x: TABLE_W - 115, y: TABLE_H - 80 }
+  ];
+
+  for (let i = 0; i < chosenIds.length; i++) {
+    const anchor = pocketAnchors[(Math.floor(rng() * pocketAnchors.length) + i) % pocketAnchors.length];
+    let bx = anchor.x + (rng() * 170 - 85);
+    let by = anchor.y + (rng() * 120 - 60);
+    bx = Math.max(BALL_R * 2.5, Math.min(TABLE_W - BALL_R * 2.5, bx));
+    by = Math.max(BALL_R * 2.5, Math.min(TABLE_H - BALL_R * 2.5, by));
+
+    let attempts = 0;
+    while (placed.some(p => Math.hypot(p.x - bx, p.y - by) < BALL_R * 2.4) && attempts < 50) {
+      bx = BALL_R * 3 + rng() * (TABLE_W - BALL_R * 6);
+      by = BALL_R * 3 + rng() * (TABLE_H - BALL_R * 6);
+      attempts++;
+    }
+    placed.push({ id: chosenIds[i], x: bx, y: by });
+  }
+
+  // Place the 8-ball in a strategic center-right spot
+  let b8x = TABLE_W * 0.68 + (rng() * 120 - 60);
+  let b8y = TABLE_H * 0.5 + (rng() * 140 - 70);
+  let attempts8 = 0;
+  while (placed.some(p => Math.hypot(p.x - b8x, p.y - b8y) < BALL_R * 2.4) && attempts8 < 50) {
+    b8x = BALL_R * 3 + rng() * (TABLE_W - BALL_R * 6);
+    b8y = BALL_R * 3 + rng() * (TABLE_H - BALL_R * 6);
+    attempts8++;
+  }
+  placed.push({ id: 8, x: b8x, y: b8y });
+
+  return {
+    dateStr,
+    seed,
+    shotLimit,
+    balls: placed,
+    description: `Clear ${objectCount} solids & pocket the 8-Ball in ${shotLimit} shots or less.`
+  };
+}
+
+function updateDailyMenuCardUI() {
+  const scenario = generateDailyChallengeScenario();
+  const isDoneToday = userData.dailyCompletedDates.includes(scenario.dateStr);
+
+  document.getElementById('daily-date-label').textContent = scenario.dateStr;
+  document.getElementById('daily-challenge-desc').textContent = scenario.description;
+  document.getElementById('daily-shot-limit-label').textContent = `${scenario.shotLimit} Shots`;
+  document.getElementById('daily-streak-label').textContent = `${userData.dailyCompletedDates.length} Completed`;
+
+  const pill = document.getElementById('daily-status-pill');
+  if (isDoneToday) {
+    pill.textContent = 'COMPLETED ✓';
+    pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider';
+  } else {
+    pill.textContent = 'NEW TODAY';
+    pill.className = 'px-2.5 py-0.5 rounded-full bg-[#d9a88f]/20 border border-[#d9a88f]/40 text-[#e6bca6] text-[10px] font-bold uppercase tracking-wider';
+  }
+}
+
+/* -------------------- 4. SYNTHESIZED WEB AUDIO & HAPTICS -------------------- */
+let audioCtx = null;
+
+function ensureAudio() {
+  if (userData.muted) return null;
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playSound(type, intensity = 0.7) {
+  if (userData.muted) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const vol = Math.max(0.05, Math.min(1, intensity));
+
+  if (type === 'ball') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1680 + Math.random() * 240, now);
+    osc.frequency.exponentialRampToValueAtTime(410, now + 0.045);
+    gain.gain.setValueAtTime(vol * 0.42, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  } else if (type === 'rail') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(50, now + 0.08);
+    gain.gain.setValueAtTime(vol * 0.35, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.095);
+  } else if (type === 'pocket') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(205, now);
+    osc.frequency.exponentialRampToValueAtTime(60, now + 0.18);
+    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.21);
+  } else if (type === 'cue') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(330, now);
+    osc.frequency.exponentialRampToValueAtTime(100, now + 0.06);
+    gain.gain.setValueAtTime(vol * 0.48, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.075);
+  } else if (type === 'chalk') {
+    const bufferSize = ctx.sampleRate * 0.06;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.22;
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 3100;
+    noise.connect(filter);
+    filter.connect(ctx.destination);
+    noise.start(now);
+  }
+}
+
+function triggerHaptic(pattern) {
+  if (userData.vibrate && navigator.vibrate) {
+    try { navigator.vibrate(pattern); } catch (e) {}
+  }
+}
+
+/* -------------------- 5. TABLE GEOMETRY & GAME STATE -------------------- */
+const TABLE_W = 880;
+const TABLE_H = 440;
+const RAIL_SIZE = 44;
+const FULL_W = TABLE_W + RAIL_SIZE * 2;
+const FULL_H = TABLE_H + RAIL_SIZE * 2;
+const BALL_R = 13.5;
+const POCKET_R = 24.5;
+const HEAD_STRING_X = TABLE_W * 0.25;
+const FOOT_SPOT_X = TABLE_W * 0.75;
+const FOOT_SPOT_Y = TABLE_H * 0.5;
+
+const POCKETS = [
+  { id: 0, name: 'Top-Left',     x: 0,           y: 0,           corner: true },
+  { id: 1, name: 'Top-Center',   x: TABLE_W / 2, y: -5,          corner: false },
+  { id: 2, name: 'Top-Right',    x: TABLE_W,     y: 0,           corner: true },
+  { id: 3, name: 'Bottom-Left',  x: 0,           y: TABLE_H,     corner: true },
+  { id: 4, name: 'Bottom-Center',x: TABLE_W / 2, y: TABLE_H + 5, corner: false },
+  { id: 5, name: 'Bottom-Right', x: TABLE_W,     y: TABLE_H,     corner: true }
+];
+
+const game = {
+  screen: 'menu',
+  mode: 'ai', // 'ai' | 'freeplay' | 'daily'
+  phase: 'aiming',
+  turn: 'player',
+  isBreakShot: true,
+  ballInHand: true,
+  kitchenOnly: true,
+  playerGroup: null,
+  aiGroup: null,
+  calledPocketId: null,
+  aimAngle: 0,
+  powerPull: 0,
+  spinX: 0,
+  spinY: 0,
+  shotTimer: 30,
+  maxShotTime: 30,
+  lastTickTime: 0,
+  balls: [],
+  dailyScenario: null,
+  dailyShotsLeft: 4,
+  playerCommittedFoul: false,
+  playerTurnPotStreak: 0,
+  shotStats: {
+    firstHitBall: null,
+    pottedBalls: [],
+    pottedDetails: [], // { id, pocketId }
+    cueScratched: false,
+    railContactsAfterHit: 0,
+    breakCushionBalls: new Set(),
+    ballRailHits: {},
+    ballCollisionCounts: {},
+    usedSpinY: 0
+  },
+  replayFrames: [],
+  replayIndex: 0
+};
+
+/* -------------------- 6. BALL INITIALIZATION & RACKING -------------------- */
+function createBall(id, x, y) {
+  return {
+    id,
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    spinX: 0,
+    spinY: 0,
+    rollAngle: Math.random() * Math.PI * 2,
+    rollAxisX: 1,
+    rollAxisY: 0,
+    potted: false
+  };
+}
+
+function setupRack() {
+  game.balls = [];
+  game.balls.push(createBall(0, HEAD_STRING_X - 40, TABLE_H / 2));
+
+  const solids = [1, 2, 3, 4, 5, 6, 7];
+  const stripes = [9, 10, 11, 12, 13, 14, 15];
+  shuffleArray(solids);
+  shuffleArray(stripes);
+
+  const cornerA = solids.pop();
+  const cornerB = stripes.pop();
+  const pool = [...solids, ...stripes];
+  shuffleArray(pool);
+
+  const rackOrder = new Array(15);
+  rackOrder[4] = 8;
+  rackOrder[10] = cornerA;
+  rackOrder[14] = cornerB;
+
+  let pIdx = 0;
+  for (let i = 0; i < 15; i++) {
+    if (rackOrder[i] === undefined) {
+      rackOrder[i] = pool[pIdx++];
+    }
+  }
+
+  const spacingX = BALL_R * Math.sqrt(3) + 0.4;
+  const spacingY = BALL_R * 2 + 0.4;
+  let idx = 0;
+  for (let row = 0; row < 5; row++) {
+    const startY = FOOT_SPOT_Y - (row * spacingY) / 2;
+    for (let col = 0; col <= row; col++) {
+      const bx = FOOT_SPOT_X + row * spacingX;
+      const by = startY + col * spacingY;
+      game.balls.push(createBall(rackOrder[idx++], bx, by));
+    }
+  }
+}
+
+function setupDailyRack() {
+  const scenario = generateDailyChallengeScenario();
+  game.dailyScenario = scenario;
+  game.dailyShotsLeft = scenario.shotLimit;
+  game.balls = scenario.balls.map(b => createBall(b.id, b.x, b.y));
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function getCueBall() {
+  return game.balls.find(b => b.id === 0);
+}
+
+function isBallInGroup(id, group) {
+  if (group === 'solids') return id >= 1 && id <= 7;
+  if (group === 'stripes') return id >= 9 && id <= 15;
+  return false;
+}
+
+function getRemainingGroupBalls(group) {
+  return game.balls.filter(b => !b.potted && isBallInGroup(b.id, group));
+}
+
+function isPlayerShootingForEight() {
+  if (game.mode === 'daily') {
+    const remSolids = getRemainingGroupBalls('solids').length;
+    return remSolids === 0;
+  }
+  if (game.mode === 'ai' && game.playerGroup !== null) {
+    return getRemainingGroupBalls(game.playerGroup).length === 0;
+  }
+  if (game.mode === 'freeplay') {
+    const nonEight = game.balls.filter(b => !b.potted && b.id !== 0 && b.id !== 8);
+    return nonEight.length === 0;
+  }
+  return false;
+}
+
+function requiresCalledPocketNow() {
+  if (!userData.callPocket) return false;
+  if (game.mode === 'freeplay') return false;
+  if (game.mode === 'ai' && game.isBreakShot) return false;
+  return game.turn === 'player';
+}
+
+/* -------------------- 7. SCREEN & MODAL NAVIGATION -------------------- */
+function showElement(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('hidden-force');
+}
+
+function hideElement(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('hidden-force');
+}
+
+function openModal(id) {
+  if (id === 'cue-modal') renderCueShop();
+  if (id === 'profile-modal') updateProfileModalUI();
+  if (id === 'achievements-modal') renderAchievementsModal();
+  showElement(id);
+}
+
+function closeModal(id) {
+  hideElement(id);
+}
+
+function showBanner(title, sub = '', duration = 2200) {
+  const banner = document.getElementById('status-banner');
+  document.getElementById('status-banner-title').textContent = title;
+  document.getElementById('status-banner-sub').textContent = sub;
+  banner.classList.remove('hidden-force', 'banner-animate');
+  void banner.offsetWidth;
+  banner.classList.add('banner-animate');
+
+  clearTimeout(banner._hideTimer);
+  if (duration > 0) {
+    banner._hideTimer = setTimeout(() => {
+      banner.classList.add('hidden-force');
+    }, duration);
+  }
+}
+
+function startGame(mode) {
+  ensureAudio();
+  playSound('chalk');
+  game.mode = mode;
+  game.screen = 'game';
+  game.phase = 'aiming';
+  game.turn = 'player';
+  game.calledPocketId = null;
+  game.aimAngle = 0;
+  game.powerPull = 0;
+  game.replayFrames = [];
+  game.playerCommittedFoul = false;
+  game.playerTurnPotStreak = 0;
+  resetSpin();
+
+  if (mode === 'daily') {
+    setupDailyRack();
+    game.isBreakShot = false;
+    game.ballInHand = false;
+    game.kitchenOnly = false;
+    game.playerGroup = 'solids';
+    game.aiGroup = null;
+  } else {
+    setupRack();
+    game.isBreakShot = true;
+    game.ballInHand = true;
+    game.kitchenOnly = true;
+    game.playerGroup = null;
+    game.aiGroup = null;
+  }
+
+  hideElement('main-menu');
+  hideElement('gameover-modal');
+  hideElement('pause-modal');
+  showElement('game-screen');
+
+  const aiContainer = document.getElementById('hud-ai-container');
+  const rerackBtn = document.getElementById('rerack-btn');
+
+  if (mode === 'freeplay') {
+    aiContainer.classList.add('opacity-0');
+    rerackBtn.textContent = 'Re-Rack';
+    rerackBtn.classList.remove('hidden-force');
+    document.getElementById('hud-player-group-label').textContent = 'FREE PLAY';
+  } else if (mode === 'daily') {
+    aiContainer.classList.remove('opacity-0');
+    rerackBtn.textContent = 'Retry';
+    rerackBtn.classList.remove('hidden-force');
+    document.getElementById('hud-player-group-label').textContent = 'DAILY';
+    document.getElementById('hud-ai-name').textContent = `Daily ${game.dailyScenario.dateStr}`;
+    document.getElementById('hud-ai-group-label').textContent = 'SHOTS LEFT';
+    document.getElementById('hud-ai-badge-text').textContent = String(game.dailyShotsLeft);
+  } else {
+    aiContainer.classList.remove('opacity-0');
+    rerackBtn.classList.add('hidden-force');
+    const diffLabel = userData.difficulty.charAt(0).toUpperCase() + userData.difficulty.slice(1);
+    document.getElementById('hud-ai-name').textContent = `AI (${diffLabel})`;
+    document.getElementById('hud-ai-badge-text').textContent = 'AI';
+  }
+
+  document.getElementById('replay-btn').disabled = true;
+  hideElement('replay-badge');
+  updatePowerSliderUI(0);
+  updateBallHUD();
+  updateTableHelperPill();
+  startTurnTimer();
+
+  resizeCanvas();
+  requestAnimationFrame(resizeCanvas);
+  setTimeout(resizeCanvas, 120);
+
+  if (mode === 'freeplay') {
+    showBanner('FREE PLAY', 'Drag table to aim • Pull slider to shoot');
+  } else if (mode === 'daily') {
+    showBanner(`DAILY CHALLENGE`, game.dailyScenario.description, 2600);
+  } else {
+    showBanner('YOUR BREAK', 'Drag cue ball inside kitchen, aim & shoot!');
+  }
+}
+
+function restartCurrentMatch() {
+  hideElement('pause-modal');
+  hideElement('gameover-modal');
+  startGame(game.mode);
+}
+
+function handleRerackOrRetry() {
+  if (game.phase === 'moving') return;
+  if (game.mode === 'daily') {
+    startGame('daily');
+    return;
+  }
+  playSound('chalk');
+  setupRack();
+  game.isBreakShot = true;
+  game.ballInHand = true;
+  game.kitchenOnly = true;
+  game.calledPocketId = null;
+  game.aimAngle = 0;
+  resetSpin();
+  updateBallHUD();
+  updateTableHelperPill();
+  showBanner('TABLE RE-RACKED', 'Ready for break shot');
+}
+
+function quitToMenu() {
+  game.screen = 'menu';
+  game.phase = 'gameover';
+  hideElement('game-screen');
+  hideElement('pause-modal');
+  hideElement('gameover-modal');
+  hideElement('spin-popover');
+  showElement('main-menu');
+  refreshMenuUI();
+}
+
+/* -------------------- 8. UI BINDINGS & SETTINGS SYNC -------------------- */
+function refreshMenuUI() {
+  document.getElementById('menu-player-name').textContent = userData.name;
+  document.getElementById('menu-avatar-letter').textContent = (userData.name[0] || 'P').toUpperCase();
+  document.getElementById('hud-player-name').textContent = userData.name;
+  document.getElementById('hud-player-letter').textContent = (userData.name[0] || 'P').toUpperCase();
+
+  const played = userData.stats.played;
+  const wins = userData.stats.wins;
+  const pct = played > 0 ? Math.round((wins / played) * 100) : 0;
+  document.getElementById('menu-winrate-badge').textContent = `Win Rate: ${pct}% (${wins}W)`;
+
+  const cue = getEquippedCue();
+  document.getElementById('menu-equipped-cue').textContent = cue.name;
+
+  selectDifficulty(userData.difficulty, false);
+  setFeltColor(userData.feltColor, false);
+  setPowerSide(userData.powerSide, false);
+  updateAchievementsCountUI();
+  updateDailyMenuCardUI();
+
+  document.getElementById('menu-noguidelines-toggle').checked = userData.noGuidelines;
+  document.getElementById('settings-noguidelines').checked = userData.noGuidelines;
+  document.getElementById('menu-callpocket-toggle').checked = userData.callPocket;
+  document.getElementById('settings-callpocket').checked = userData.callPocket;
+  document.getElementById('menu-bank8-toggle').checked = userData.bankThe8;
+  document.getElementById('settings-bank8').checked = userData.bankThe8;
+  document.getElementById('settings-vibrate').checked = userData.vibrate;
+  updateMuteIcons();
+}
+
+function selectDifficulty(diff, save = true) {
+  userData.difficulty = diff;
+  if (save) saveUserData();
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    const active = btn.dataset.diff === diff;
+    btn.className = active
+      ? 'diff-btn py-2 px-0.5 rounded-xl text-[11px] font-extrabold border transition bg-[#38e0f8]/20 border-[#38e0f8] text-[#38e0f8] shadow'
+      : 'diff-btn py-2 px-0.5 rounded-xl text-[11px] font-extrabold border transition bg-[#111318] border-white/10 text-zinc-400 hover:bg-[#1b1e26]';
+  });
+}
+
+function setFeltColor(color, save = true) {
+  userData.feltColor = color;
+  if (save) saveUserData();
+  document.querySelectorAll('#menu-felt-picker .felt-dot').forEach(dot => {
+    if (dot.dataset.felt === color) {
+      dot.classList.add('ring-2', 'ring-[#38e0f8]', 'opacity-100');
+      dot.classList.remove('opacity-75');
+    } else {
+      dot.classList.remove('ring-2', 'ring-[#38e0f8]', 'opacity-100');
+      dot.classList.add('opacity-75');
+    }
+  });
+}
+
+function setPowerSide(side, save = true) {
+  userData.powerSide = side;
+  if (save) saveUserData();
+  const pWrap = document.getElementById('power-control-wrapper');
+  const fWrap = document.getElementById('finetune-control-wrapper');
+  const btnL = document.getElementById('opt-power-left');
+  const btnR = document.getElementById('opt-power-right');
+
+  if (side === 'left') {
+    pWrap.style.order = '1';
+    fWrap.style.order = '3';
+    btnL.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#38e0f8] text-[#071318]';
+    btnR.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-zinc-300';
+  } else {
+    pWrap.style.order = '3';
+    fWrap.style.order = '1';
+    btnR.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#38e0f8] text-[#071318]';
+    btnL.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-zinc-300';
+  }
+}
+
+function toggleNoGuidelines(val) {
+  userData.noGuidelines = !!val;
+  saveUserData();
+  document.getElementById('menu-noguidelines-toggle').checked = userData.noGuidelines;
+  document.getElementById('settings-noguidelines').checked = userData.noGuidelines;
+}
+
+function toggleCallPocket(val) {
+  userData.callPocket = !!val;
+  saveUserData();
+  document.getElementById('menu-callpocket-toggle').checked = userData.callPocket;
+  document.getElementById('settings-callpocket').checked = userData.callPocket;
+  game.calledPocketId = null;
+  updateTableHelperPill();
+}
+
+function toggleBankThe8(val) {
+  userData.bankThe8 = !!val;
+  saveUserData();
+  document.getElementById('menu-bank8-toggle').checked = userData.bankThe8;
+  document.getElementById('settings-bank8').checked = userData.bankThe8;
+  updateTableHelperPill();
+}
+
+function toggleVibration(val) {
+  userData.vibrate = !!val;
+  saveUserData();
+  if (val) triggerHaptic(25);
+}
+
+function toggleMute() {
+  userData.muted = !userData.muted;
+  saveUserData();
+  updateMuteIcons();
+  if (!userData.muted) playSound('chalk');
+}
+
+function updateMuteIcons() {
+  document.querySelectorAll('.sound-on-icon').forEach(el => el.classList.toggle('hidden', userData.muted));
+  document.querySelectorAll('.sound-off-icon').forEach(el => el.classList.toggle('hidden', !userData.muted));
+}
+
+function savePlayerName() {
+  const input = document.getElementById('profile-name-input');
+  const clean = (input.value || '').trim();
+  if (clean.length > 0) {
+    userData.name = clean;
+    saveUserData();
+    refreshMenuUI();
+    closeModal('profile-modal');
+  }
+}
+
+function updateProfileModalUI() {
+  document.getElementById('profile-name-input').value = userData.name;
+  const { played, wins, potted } = userData.stats;
+  const pct = played > 0 ? Math.round((wins / played) * 100) : 0;
+  document.getElementById('stat-played').textContent = played;
+  document.getElementById('stat-wins').textContent = wins;
+  document.getElementById('stat-winpct').textContent = `${pct}%`;
+  document.getElementById('stat-potted').textContent = potted;
+}
+
+function renderCueShop() {
+  const container = document.getElementById('cue-list-container');
+  container.innerHTML = '';
+
+  CUES.forEach(cue => {
+    const isEquipped = cue.id === userData.cueId;
+    const card = document.createElement('div');
+    card.className = `p-3.5 rounded-2xl border transition ${isEquipped ? 'bg-[#1c1f29] border-[#38e0f8] shadow-lg' : 'bg-[#0d0e13]/90 border-white/10'}`;
+
+    card.innerHTML = `
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-vip font-black text-sm text-white">${cue.name}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#38e0f8]/15 text-[#38e0f8]">UNLOCKED</span>
+          </div>
+          <p class="text-xs text-zinc-400 mt-0.5">${cue.desc}</p>
+        </div>
+        <button type="button" data-equip-cue="${cue.id}" class="shrink-0 px-4 py-2 rounded-xl text-xs font-black ${isEquipped ? 'bg-[#38e0f8] text-[#071318]' : 'bg-[#252936] hover:bg-[#313647] text-white'}">
+          ${isEquipped ? 'EQUIPPED' : 'EQUIP'}
+        </button>
+      </div>
+      <div class="w-full h-3 rounded-full overflow-hidden flex items-center my-2 border border-white/15">
+        <div style="width:48%; background:${cue.buttColor}" class="h-full"></div>
+        <div style="width:4%; background:${cue.accentColor}" class="h-full"></div>
+        <div style="width:45%; background:${cue.shaftColor}" class="h-full"></div>
+        <div style="width:3%; background:#38e0f8" class="h-full"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
+        <div>
+          <div class="flex justify-between text-zinc-400 mb-0.5"><span>Force</span><span class="text-white">${cue.power}/10</span></div>
+          <div class="h-1.5 bg-[#090a0d] rounded-full overflow-hidden"><div style="width:${cue.power * 10}%" class="h-full bg-rose-500"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-zinc-400 mb-0.5"><span>Aim Line</span><span class="text-white">${cue.aim}/10</span></div>
+          <div class="h-1.5 bg-[#090a0d] rounded-full overflow-hidden"><div style="width:${cue.aim * 10}%" class="h-full bg-[#38e0f8]"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-zinc-400 mb-0.5"><span>Spin</span><span class="text-white">${cue.spin}/10</span></div>
+          <div class="h-1.5 bg-[#090a0d] rounded-full overflow-hidden"><div style="width:${cue.spin * 10}%" class="h-full bg-[#e6bca6]"></div></div>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function equipCue(cueId) {
+  userData.cueId = cueId;
+  saveUserData();
+  playSound('chalk');
+  refreshMenuUI();
+  renderCueShop();
+}
+
+function updateBallHUD() {
+  const pRow = document.getElementById('hud-player-balls');
+  const aRow = document.getElementById('hud-ai-balls');
+  const pLabel = document.getElementById('hud-player-group-label');
+  const aLabel = document.getElementById('hud-ai-group-label');
+
+  pRow.innerHTML = '';
+  aRow.innerHTML = '';
+
+  if (game.mode === 'freeplay') {
+    pLabel.textContent = 'FREE PLAY';
+    for (let id = 1; id <= 15; id++) {
+      const b = game.balls.find(ball => ball.id === id);
+      if (b && !b.potted) pRow.appendChild(createMiniBallIcon(id));
+    }
+    return;
+  }
+
+  if (game.mode === 'daily') {
+    pLabel.textContent = 'DAILY TARGETS';
+    aLabel.textContent = 'SHOTS LEFT';
+    document.getElementById('hud-ai-badge-text').textContent = String(game.dailyShotsLeft);
+
+    const remSolids = game.balls.filter(b => !b.potted && b.id >= 1 && b.id <= 7);
+    if (remSolids.length === 0) {
+      pRow.appendChild(createMiniBallIcon(8));
+    } else {
+      remSolids.forEach(b => pRow.appendChild(createMiniBallIcon(b.id)));
+    }
+    for (let s = 0; s < game.dailyShotsLeft; s++) {
+      const dot = document.createElement('span');
+      dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 inline-block shadow';
+      aRow.appendChild(dot);
+    }
+    return;
+  }
+
+  if (!game.playerGroup) {
+    pLabel.textContent = 'OPEN TABLE';
+    aLabel.textContent = 'OPEN TABLE';
+    return;
+  }
+
+  pLabel.textContent = game.playerGroup.toUpperCase();
+  aLabel.textContent = game.aiGroup.toUpperCase();
+
+  const pIds = game.playerGroup === 'solids' ? [1,2,3,4,5,6,7] : [9,10,11,12,13,14,15];
+  const aIds = game.aiGroup === 'solids' ? [1,2,3,4,5,6,7] : [9,10,11,12,13,14,15];
+
+  const pRem = pIds.filter(id => !game.balls.find(b => b.id === id)?.potted);
+  const aRem = aIds.filter(id => !game.balls.find(b => b.id === id)?.potted);
+
+  if (pRem.length === 0) {
+    pRow.appendChild(createMiniBallIcon(8));
+  } else {
+    pRem.forEach(id => pRow.appendChild(createMiniBallIcon(id)));
+  }
+
+  if (aRem.length === 0) {
+    aRow.appendChild(createMiniBallIcon(8));
+  } else {
+    aRem.forEach(id => aRow.appendChild(createMiniBallIcon(id)));
+  }
+}
+
+function createMiniBallIcon(id) {
+  const span = document.createElement('span');
+  const isStripe = id >= 9 && id <= 15;
+  span.className = 'w-3.5 h-3.5 rounded-full inline-flex items-center justify-center text-[7px] font-black shadow-sm border border-black/50';
+  if (isStripe) {
+    span.style.background = `linear-gradient(180deg, #f7f5f0 24%, ${BALL_COLORS[id]} 24%, ${BALL_COLORS[id]} 76%, #f7f5f0 76%)`;
+    span.style.color = '#0b0c0e';
+  } else {
+    span.style.backgroundColor = BALL_COLORS[id];
+    span.style.color = id === 8 ? '#ffffff' : '#0b0c0e';
+  }
+  span.textContent = id;
+  return span;
+}
+
+function updateTableHelperPill() {
+  const pill = document.getElementById('table-rule-pill');
+  if (game.phase !== 'aiming' || game.turn !== 'player') {
+    pill.classList.add('hidden-force');
+    return;
+  }
+
+  const msgs = [];
+  if (game.ballInHand) {
+    msgs.push('BALL IN HAND: Drag white ball');
+  }
+  if (requiresCalledPocketNow()) {
+    if (game.calledPocketId === null) {
+      msgs.push('TAP A POCKET TO CALL YOUR SHOT');
+    } else {
+      const pName = POCKETS[game.calledPocketId]?.name || 'Pocket';
+      msgs.push(`CALLED: ${pName.toUpperCase()}`);
+    }
+  }
+  if (userData.bankThe8 && isPlayerShootingForEight()) {
+    msgs.push('BANK THE 8-BALL OFF A RAIL');
+  }
+
+  if (msgs.length === 0) {
+    pill.classList.add('hidden-force');
+  } else {
+    pill.textContent = msgs.join(' • ');
+    pill.classList.remove('hidden-force');
+  }
+}
+
+/* -------------------- 9. SHOT CLOCK & TURN MANAGEMENT -------------------- */
+function startTurnTimer() {
+  game.shotTimer = game.maxShotTime;
+  game.lastTickTime = performance.now();
+  updateTimerRings();
+}
+
+function updateTimerRings() {
+  const pRing = document.getElementById('player-timer-ring');
+  const aRing = document.getElementById('ai-timer-ring');
+  const circumference = 97.4;
+
+  if (game.mode === 'daily') {
+    pRing.style.strokeDashoffset = '0';
+    pRing.style.stroke = '#38e0f8';
+    const ratio = Math.max(0, game.dailyShotsLeft / (game.dailyScenario?.shotLimit || 4));
+    aRing.style.strokeDashoffset = String(circumference * (1 - ratio));
+    aRing.style.stroke = '#d9a88f';
+    return;
+  }
+
+  if (game.mode === 'freeplay' || game.phase !== 'aiming') {
+    pRing.style.strokeDashoffset = game.turn === 'player' ? '0' : String(circumference);
+    aRing.style.strokeDashoffset = game.turn === 'ai' ? '0' : String(circumference);
+    return;
+  }
+
+  const ratio = Math.max(0, game.shotTimer / game.maxShotTime);
+  const offset = circumference * (1 - ratio);
+
+  if (game.turn === 'player') {
+    pRing.style.strokeDashoffset = String(offset);
+    pRing.style.stroke = ratio < 0.25 ? '#f43f5e' : '#38e0f8';
+    aRing.style.strokeDashoffset = String(circumference);
+  } else {
+    aRing.style.strokeDashoffset = String(offset);
+    aRing.style.stroke = '#d9a88f';
+    pRing.style.strokeDashoffset = String(circumference);
+  }
+}
+
+/* -------------------- 10. BALANCED PHYSICS ENGINE & RAIL PREDICTION -------------------- */
+function getEffectiveShotParams(powerRatio, spinX = 0, spinY = 0) {
+  const cue = getEquippedCue();
+  const maxSpeed = 20.5 + (cue.power / 10) * 8.2;
+  const speed = Math.max(2.6, powerRatio * maxSpeed);
+  const spinStrength = (cue.spin / 10) * 1.25;
+  // Subtle cue-tip squirt deflection away from side-spin at higher power
+  const squirtAngle = -spinX * spinStrength * (0.014 + 0.022 * powerRatio);
+  return {
+    cue,
+    speed,
+    spinStrength,
+    squirtAngle,
+    effSpinX: spinX * spinStrength,
+    effSpinY: spinY * spinStrength
+  };
+}
+
+function executeShot(angle, powerRatio, spinX = 0, spinY = 0) {
+  const cueBall = getCueBall();
+  if (!cueBall || cueBall.potted) return;
+
+  // Enforce Call Pocket if active for player
+  if (requiresCalledPocketNow() && game.calledPocketId === null) {
+    showBanner('CALL A POCKET FIRST!', 'Tap any of the 6 glowing pockets on the table', 1900);
+    updatePowerSliderUI(0);
+    return;
+  }
+
+  const params = getEffectiveShotParams(powerRatio, spinX, spinY);
+  const launchAngle = angle + params.squirtAngle;
+
+  cueBall.vx = Math.cos(launchAngle) * params.speed;
+  cueBall.vy = Math.sin(launchAngle) * params.speed;
+  cueBall.spinX = params.effSpinX;
+  cueBall.spinY = params.effSpinY;
+
+  game.shotStats = {
+    firstHitBall: null,
+    pottedBalls: [],
+    pottedDetails: [],
+    cueScratched: false,
+    railContactsAfterHit: 0,
+    breakCushionBalls: new Set(),
+    ballRailHits: {},
+    ballCollisionCounts: {},
+    usedSpinY: spinY
+  };
+
+  if (game.mode === 'daily') {
+    game.dailyShotsLeft = Math.max(0, game.dailyShotsLeft - 1);
+    updateBallHUD();
+    updateTimerRings();
+  }
+
+  game.ballInHand = false;
+  game.kitchenOnly = false;
+  updateTableHelperPill();
+
+  game.replayFrames = [];
+  recordReplayFrame();
+
+  game.phase = 'moving';
+  game.powerPull = 0;
+  updatePowerSliderUI(0);
+  hideElement('spin-popover');
+
+  playSound('cue', powerRatio);
+  if (game.isBreakShot && powerRatio > 0.65) {
+    triggerHaptic([35, 30, 50]);
+  }
+}
+
+function recordReplayFrame() {
+  game.replayFrames.push(
+    game.balls.map(b => ({ id: b.id, x: b.x, y: b.y, potted: b.potted }))
+  );
+}
+
+function applyCushionBounce(vx, vy, hitVertical, hitHorizontal, spinX, restitution = 0.87) {
+  const speedBefore = Math.hypot(vx, vy);
+  let nvx = vx;
+  let nvy = vy;
+  let nextSpinX = spinX;
+
+  if (hitVertical) {
+    const signX = nvx > 0 ? 1 : -1;
+    nvx = -nvx * restitution;
+    // Running vs. Check English widens or tightens rebound angle
+    nvy += signX * nextSpinX * speedBefore * 0.25;
+    nextSpinX *= 0.52;
+  }
+
+  if (hitHorizontal) {
+    const signY = nvy > 0 ? 1 : -1;
+    nvy = -nvy * restitution;
+    nvx -= signY * nextSpinX * speedBefore * 0.25;
+    nextSpinX *= 0.52;
+  }
+
+  return { vx: nvx, vy: nvy, spinX: nextSpinX };
+}
+
+function stepPhysics() {
+  const SUBSTEPS = 8;
+  const SLIDE_FRICTION = Math.pow(0.9852, 1 / SUBSTEPS);
+  const ROLL_FRICTION = Math.pow(0.9874, 1 / SUBSTEPS);
+  const LINEAR_DRAG = 0.011 / SUBSTEPS;
+  const RAIL_RESTITUTION = 0.87;
+  const BALL_RESTITUTION = 0.95;
+
+  let anyMoving = false;
+
+  for (let step = 0; step < SUBSTEPS; step++) {
+    for (const b of game.balls) {
+      if (b.potted) continue;
+
+      const speed = Math.hypot(b.vx, b.vy);
+      if (speed > 0.045) {
+        anyMoving = true;
+
+        if (b.id === 0 && Math.abs(b.spinY) > 0.02) {
+          const dirX = b.vx / speed;
+          const dirY = b.vy / speed;
+          const gripForce = -b.spinY * 0.0115;
+          b.vx += dirX * gripForce;
+          b.vy += dirY * gripForce;
+          b.spinY *= Math.pow(0.972, 1 / SUBSTEPS);
+        }
+
+        if (b.id === 0 && Math.abs(b.spinX) > 0.04) {
+          const perpX = -b.vy / speed;
+          const perpY = b.vx / speed;
+          // Parabolic cloth swerve curving back toward the spin side
+          b.vx += perpX * b.spinX * 0.0044;
+          b.vy += perpY * b.spinX * 0.0044;
+        }
+
+        const dxStep = b.vx / SUBSTEPS;
+        const dyStep = b.vy / SUBSTEPS;
+        b.x += dxStep;
+        b.y += dyStep;
+
+        const distMoved = Math.hypot(dxStep, dyStep);
+        if (distMoved > 0.0001) {
+          b.rollAngle += distMoved / BALL_R;
+          b.rollAxisX = dxStep / distMoved;
+          b.rollAxisY = dyStep / distMoved;
+        }
+
+        const activeFriction = (b.id === 0 && Math.abs(b.spinY) > 0.15) ? SLIDE_FRICTION : ROLL_FRICTION;
+        b.vx *= activeFriction;
+        b.vy *= activeFriction;
+
+        const postSpeed = Math.hypot(b.vx, b.vy);
+        if (postSpeed > LINEAR_DRAG) {
+          const scale = (postSpeed - LINEAR_DRAG) / postSpeed;
+          b.vx *= scale;
+          b.vy *= scale;
+        } else {
+          b.vx = 0;
+          b.vy = 0;
+        }
+      } else {
+        b.vx = 0;
+        b.vy = 0;
+        b.spinX = 0;
+        b.spinY = 0;
+      }
+
+      // Pocket Capture
+      for (const p of POCKETS) {
+        const distToPocket = Math.hypot(b.x - p.x, b.y - p.y);
+        const captureR = p.corner ? POCKET_R * 1.08 : POCKET_R * 1.0;
+        if (distToPocket < captureR) {
+          b.potted = true;
+          b.vx = 0;
+          b.vy = 0;
+          onBallPotted(b, p.id);
+          break;
+        } else if (distToPocket < captureR * 1.38) {
+          const pullAngle = Math.atan2(p.y - b.y, p.x - b.x);
+          b.vx += Math.cos(pullAngle) * 0.095;
+          b.vy += Math.sin(pullAngle) * 0.095;
+        }
+      }
+      if (b.potted) continue;
+
+      // Cushion Collisions
+      const nearPocketMouth = POCKETS.some(p => Math.hypot(b.x - p.x, b.y - p.y) < POCKET_R * 1.38);
+      if (!nearPocketMouth) {
+        let hitVertical = false;
+        let hitHorizontal = false;
+        const speedBefore = Math.hypot(b.vx, b.vy);
+
+        if (b.x - BALL_R < 0) {
+          b.x = BALL_R;
+          hitVertical = true;
+        } else if (b.x + BALL_R > TABLE_W) {
+          b.x = TABLE_W - BALL_R;
+          hitVertical = true;
+        }
+
+        if (b.y - BALL_R < 0) {
+          b.y = BALL_R;
+          hitHorizontal = true;
+        } else if (b.y + BALL_R > TABLE_H) {
+          b.y = TABLE_H - BALL_R;
+          hitHorizontal = true;
+        }
+
+        if (hitVertical || hitHorizontal) {
+          const bounced = applyCushionBounce(
+            b.vx,
+            b.vy,
+            hitVertical,
+            hitHorizontal,
+            b.id === 0 ? b.spinX : 0,
+            RAIL_RESTITUTION
+          );
+          b.vx = bounced.vx;
+          b.vy = bounced.vy;
+          if (b.id === 0) b.spinX = bounced.spinX;
+
+          if (b.id !== 0) {
+            game.shotStats.breakCushionBalls.add(b.id);
+            game.shotStats.ballRailHits[b.id] = (game.shotStats.ballRailHits[b.id] || 0) + 1;
+          }
+          if (game.shotStats.firstHitBall !== null) {
+            game.shotStats.railContactsAfterHit++;
+          }
+          if (speedBefore > 1.0) {
+            playSound('rail', Math.min(1, speedBefore / 18));
+          }
+        }
+      }
+    }
+
+    // Ball-to-Ball Collisions
+    for (let i = 0; i < game.balls.length; i++) {
+      const b1 = game.balls[i];
+      if (b1.potted) continue;
+
+      for (let j = i + 1; j < game.balls.length; j++) {
+        const b2 = game.balls[j];
+        if (b2.potted) continue;
+
+        const dx = b2.x - b1.x;
+        const dy = b2.y - b1.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = BALL_R * 2;
+
+        if (dist < minDist && dist > 0.0001) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = (minDist - dist) / 2;
+          b1.x -= nx * overlap;
+          b1.y -= ny * overlap;
+          b2.x += nx * overlap;
+          b2.y += ny * overlap;
+
+          const rvx = b2.vx - b1.vx;
+          const rvy = b2.vy - b1.vy;
+          const velAlongNormal = rvx * nx + rvy * ny;
+
+          if (velAlongNormal < 0) {
+            const impulse = -(1 + BALL_RESTITUTION) * velAlongNormal / 2;
+            const ix = impulse * nx;
+            const iy = impulse * ny;
+
+            b1.vx -= ix;
+            b1.vy -= iy;
+            b2.vx += ix;
+            b2.vy += iy;
+
+            if (b1.id !== 0) game.shotStats.ballCollisionCounts[b1.id] = (game.shotStats.ballCollisionCounts[b1.id] || 0) + 1;
+            if (b2.id !== 0) game.shotStats.ballCollisionCounts[b2.id] = (game.shotStats.ballCollisionCounts[b2.id] || 0) + 1;
+
+            if ((b1.id === 0 || b2.id === 0) && game.shotStats.firstHitBall === null) {
+              const target = b1.id === 0 ? b2 : b1;
+              game.shotStats.firstHitBall = target.id;
+
+              const cueB = b1.id === 0 ? b1 : b2;
+              const impactMag = Math.abs(velAlongNormal);
+              // Topspin (spinY < 0) drives forward along normal; Backspin (spinY > 0) pulls backward
+              const spinImpulse = -cueB.spinY * impactMag * 0.56;
+              cueB.vx += nx * spinImpulse;
+              cueB.vy += ny * spinImpulse;
+              cueB.spinY *= 0.25;
+            }
+
+            const impactSpeed = Math.abs(velAlongNormal);
+            if (impactSpeed > 0.8) {
+              playSound('ball', Math.min(1, impactSpeed / 16));
+            }
+          }
+        }
+      }
+    }
+  }
+
+  recordReplayFrame();
+
+  if (!anyMoving && game.phase === 'moving') {
+    document.getElementById('replay-btn').disabled = game.replayFrames.length < 5;
+    resetSpin();
+    evaluateShotRules();
+  }
+}
+
+function onBallPotted(ball, pocketId) {
+  playSound('pocket', 0.85);
+  if (ball.id === 0) {
+    game.shotStats.cueScratched = true;
+  } else {
+    game.shotStats.pottedBalls.push(ball.id);
+    game.shotStats.pottedDetails.push({ id: ball.id, pocketId });
+
+    if (game.turn === 'player') {
+      userData.stats.potted++;
+      saveUserData();
+      triggerHaptic(30);
+
+      unlockAchievement('first_blood');
+      if ((game.shotStats.ballRailHits[ball.id] || 0) >= 1) {
+        unlockAchievement('bank_teller');
+      }
+      if ((game.shotStats.ballCollisionCounts[ball.id] || 0) >= 2) {
+        unlockAchievement('combo_master');
+      }
+      if (Math.abs(game.shotStats.usedSpinY) >= 0.35) {
+        unlockAchievement('spin_doctor');
+      }
+    }
+  }
+  updateBallHUD();
+}
+
+/**
+ * Unified 1:1 Physics-Synchronized Trajectory Simulator.
+ * Simulates cue-ball squirt, cloth swerve, follow/draw post-impact arcs,
+ * and running/reverse English cushion bounces in real time based on power & spin.
+ */
+function simulateAdaptiveBallPath(startX, startY, initVx, initVy, initSpinX, initSpinY, maxDistBudget, maxBounces, ignoreBallIds, isCueBall) {
+  const points = [{ x: startX, y: startY, bounce: 0 }];
+  const hitWalls = new Set();
+  let x = startX;
+  let y = startY;
+  let vx = initVx;
+  let vy = initVy;
+  let spinX = initSpinX;
+  let spinY = initSpinY;
+
+  let distTraveled = 0;
+  let bounces = 0;
+  let hitBall = null;
+  let hitPocket = false;
+
+  const SLIDE_F = 0.9852;
+  const ROLL_F = 0.9874;
+  const LIN_DRAG = 0.011;
+  const RAIL_REST = 0.87;
+  const MAX_TICKS = 260;
+
+  for (let tick = 0; tick < MAX_TICKS; tick++) {
+    const speed = Math.hypot(vx, vy);
+    if (speed <= 0.08 || distTraveled >= maxDistBudget) break;
+
+    if (isCueBall && Math.abs(spinY) > 0.02) {
+      const dirX = vx / speed;
+      const dirY = vy / speed;
+      const gripForce = -spinY * 0.0115;
+      vx += dirX * gripForce;
+      vy += dirY * gripForce;
+      spinY *= 0.972;
+    }
+
+    if (isCueBall && Math.abs(spinX) > 0.04) {
+      const perpX = -vy / speed;
+      const perpY = vx / speed;
+      vx += perpX * spinX * 0.0044;
+      vy += perpY * spinX * 0.0044;
+    }
+
+    const stepLen = Math.min(speed, maxDistBudget - distTraveled);
+    const ratio = stepLen / speed;
+    x += vx * ratio;
+    y += vy * ratio;
+    distTraveled += stepLen;
+
+    const activeF = (isCueBall && Math.abs(spinY) > 0.15) ? SLIDE_F : ROLL_F;
+    vx *= activeF;
+    vy *= activeF;
+    const pSpd = Math.hypot(vx, vy);
+    if (pSpd > LIN_DRAG) {
+      const sc = (pSpd - LIN_DRAG) / pSpd;
+      vx *= sc;
+      vy *= sc;
+    } else {
+      vx = 0;
+      vy = 0;
+    }
+
+    // Check pocket capture
+    if (POCKETS.some(p => Math.hypot(x - p.x, y - p.y) < POCKET_R * 1.05)) {
+      points.push({ x, y, bounce: bounces });
+      hitPocket = true;
+      break;
+    }
+
+    // Check ball collision
+    let collidedBall = null;
+    let bestOverlap = 0;
+    for (const b of game.balls) {
+      if (b.potted || ignoreBallIds.includes(b.id)) continue;
+      const d = Math.hypot(x - b.x, y - b.y);
+      if (d < BALL_R * 2) {
+        const ov = BALL_R * 2 - d;
+        if (ov > bestOverlap) {
+          bestOverlap = ov;
+          collidedBall = b;
+        }
+      }
+    }
+
+    if (collidedBall) {
+      const dx = x - collidedBall.x;
+      const dy = y - collidedBall.y;
+      const d = Math.hypot(dx, dy) || 1;
+      x = collidedBall.x + (dx / d) * (BALL_R * 2);
+      y = collidedBall.y + (dy / d) * (BALL_R * 2);
+      points.push({ x, y, bounce: bounces });
+      hitBall = collidedBall;
+      break;
+    }
+
+    // Check cushion rebounds
+    const nearPocketMouth = POCKETS.some(p => Math.hypot(x - p.x, y - p.y) < POCKET_R * 1.38);
+    if (!nearPocketMouth) {
+      let hitVert = false;
+      let hitHoriz = false;
+      if (x - BALL_R < 0) { x = BALL_R; hitVert = true; hitWalls.add('left'); }
+      else if (x + BALL_R > TABLE_W) { x = TABLE_W - BALL_R; hitVert = true; hitWalls.add('right'); }
+
+      if (y - BALL_R < 0) { y = BALL_R; hitHoriz = true; hitWalls.add('top'); }
+      else if (y + BALL_R > TABLE_H) { y = TABLE_H - BALL_R; hitHoriz = true; hitWalls.add('bottom'); }
+
+      if (hitVert || hitHoriz) {
+        bounces++;
+        points.push({ x, y, bounce: bounces, isBouncePoint: true });
+        if (bounces > maxBounces) break;
+        const bounced = applyCushionBounce(vx, vy, hitVert, hitHoriz, isCueBall ? spinX : 0, RAIL_REST);
+        vx = bounced.vx;
+        vy = bounced.vy;
+        if (isCueBall) spinX = bounced.spinX;
+      }
+    }
+
+    if (tick % 2 === 0) {
+      points.push({ x, y, bounce: bounces });
+    }
+  }
+
+  const lastPt = points[points.length - 1];
+  if (!lastPt || Math.hypot(lastPt.x - x, lastPt.y - y) > 0.5) {
+    points.push({ x, y, bounce: bounces });
+  }
+
+  return {
+    points,
+    endX: x,
+    endY: y,
+    endVx: vx,
+    endVy: vy,
+    endSpinX: spinX,
+    endSpinY: spinY,
+    hitBall,
+    hitPocket,
+    hitWalls
+  };
+}
+
+function getPreviewPowerRatio() {
+  return (dragMode === 'power' && game.powerPull >= 0.05) ? game.powerPull : 0.55;
+}
+
+function calculateShotPrediction(angle) {
+  const cueBall = getCueBall();
+  if (!cueBall || cueBall.potted) return null;
+
+  const powerRatio = getPreviewPowerRatio();
+  const params = getEffectiveShotParams(powerRatio, game.spinX, game.spinY);
+  const launchAngle = angle + params.squirtAngle;
+  const initVx = Math.cos(launchAngle) * params.speed;
+  const initVy = Math.sin(launchAngle) * params.speed;
+
+  const bankBounces = params.cue.aim >= 8 ? 2 : 1;
+  const aimScale = 0.58 + (params.cue.aim / 10) * 0.62;
+  const powerReachScale = 0.42 + powerRatio * 0.92;
+
+  // 1. Simulate Cue Ball Primary Path (with real squirt & cloth swerve)
+  const primarySim = simulateAdaptiveBallPath(
+    cueBall.x,
+    cueBall.y,
+    initVx,
+    initVy,
+    params.effSpinX,
+    params.effSpinY,
+    950,
+    bankBounces,
+    [0],
+    true
+  );
+
+  if (primarySim.hitBall) {
+    const hitBall = primarySim.hitBall;
+    const ghostX = primarySim.endX;
+    const ghostY = primarySim.endY;
+    const impactVx = primarySim.endVx;
+    const impactVy = primarySim.endVy;
+
+    const minDist = BALL_R * 2;
+    const nx = (hitBall.x - ghostX) / minDist;
+    const ny = (hitBall.y - ghostY) / minDist;
+
+    const velAlongNormal = impactVx * nx + impactVy * ny;
+    const impulse = Math.max(0.5, velAlongNormal * 0.975);
+
+    // 2. Simulate Target Object Ball Path scaled by power & cue aim
+    const objVx = nx * impulse;
+    const objVy = ny * impulse;
+    const objBudget = (220 + (params.cue.aim / 10) * 340) * powerReachScale;
+    const objSim = simulateAdaptiveBallPath(
+      hitBall.x,
+      hitBall.y,
+      objVx,
+      objVy,
+      0,
+      0,
+      objBudget,
+      bankBounces,
+      [0, hitBall.id],
+      false
+    );
+
+    // 3. Simulate Post-Impact Cue Ball Curve (Follow / Stun / Draw + Running English)
+    const spinImpulse = -primarySim.endSpinY * Math.abs(velAlongNormal) * 0.56;
+    const postCueVx = (impactVx - nx * velAlongNormal) + nx * spinImpulse;
+    const postCueVy = (impactVy - ny * velAlongNormal) + ny * spinImpulse;
+    const postCueSpinY = primarySim.endSpinY * 0.25;
+
+    const cueBudget = (140 + (params.cue.aim / 10) * 210) * powerReachScale * aimScale;
+    const cuePostSim = simulateAdaptiveBallPath(
+      ghostX,
+      ghostY,
+      postCueVx,
+      postCueVy,
+      primarySim.endSpinX,
+      postCueSpinY,
+      cueBudget,
+      1,
+      [0, hitBall.id],
+      true
+    );
+
+    return {
+      hitType: 'ball',
+      powerRatio,
+      hitBall,
+      ghostX,
+      ghostY,
+      primarySim,
+      objSim,
+      cuePostSim
+    };
+  } else {
+    // Open Rail Kick-Shot with Running/Reverse English & Power Scaling
+    const kickBudget = (260 + (params.cue.aim / 10) * 360) * powerReachScale;
+    const kickSim = simulateAdaptiveBallPath(
+      cueBall.x,
+      cueBall.y,
+      initVx,
+      initVy,
+      params.effSpinX,
+      params.effSpinY,
+      kickBudget,
+      bankBounces,
+      [0],
+      true
+    );
+
+    return {
+      hitType: 'rail',
+      powerRatio,
+      kickSim
+    };
+  }
+}
+
+/* -------------------- 11. OFFICIAL 8-BALL, CALL-POCKET, BANK-8 & DAILY RULES -------------------- */
+function evaluateShotRules() {
+  const { firstHitBall, pottedBalls, pottedDetails, cueScratched, railContactsAfterHit, breakCushionBalls, ballRailHits } = game.shotStats;
+  const eightDetail = pottedDetails.find(d => d.id === 8);
+  const eightPotted = !!eightDetail;
+
+  // --- A. DAILY CHALLENGE MODE ---
+  if (game.mode === 'daily') {
+    if (cueScratched) {
+      endDailyChallenge(false, 'Scratch! The cue ball fell into a pocket.');
+      return;
+    }
+
+    if (eightPotted) {
+      const remSolids = getRemainingGroupBalls('solids').length;
+      if (remSolids > 0) {
+        endDailyChallenge(false, 'You potted the 8-Ball before clearing all target balls!');
+        return;
+      }
+      if (userData.callPocket && game.calledPocketId !== null && eightDetail.pocketId !== game.calledPocketId) {
+        endDailyChallenge(false, '8-Ball dropped into an uncalled pocket!');
+        return;
+      }
+      if (userData.bankThe8 && (ballRailHits[8] || 0) < 1) {
+        endDailyChallenge(false, 'Bank-the-8 is ON: the 8-Ball must hit a cushion first!');
+        return;
+      }
+      endDailyChallenge(true, `Challenge cleared with ${game.dailyShotsLeft} shot(s) to spare!`);
+      return;
+    }
+
+    if (game.dailyShotsLeft <= 0) {
+      endDailyChallenge(false, 'Out of shots! Tap Retry to try today’s rack again.');
+      return;
+    }
+
+    game.calledPocketId = null;
+    game.phase = 'aiming';
+    updateTableHelperPill();
+    startTurnTimer();
+    return;
+  }
+
+  // --- B. FREE PLAY MODE ---
+  if (game.mode === 'freeplay') {
+    if (cueScratched) {
+      respawnCueBall(false);
+      showBanner('SCRATCH', 'Cue ball returned — Ball in Hand');
+    }
+    if (eightPotted) {
+      showBanner('8-BALL POTTED!', 'Hit Re-Rack anytime for a fresh rack');
+    }
+    game.isBreakShot = false;
+    game.calledPocketId = null;
+    game.phase = 'aiming';
+    updateTableHelperPill();
+    return;
+  }
+
+  // --- C. VS AI INTERNATIONAL 8-BALL RULES ---
+  const isPlayer = game.turn === 'player';
+  const activeGroup = isPlayer ? game.playerGroup : game.aiGroup;
+
+  if (eightPotted) {
+    if (game.isBreakShot) {
+      respawnBall8();
+      if (cueScratched) {
+        respawnCueBall(false);
+        if (isPlayer) game.playerCommittedFoul = true;
+        switchTurn('FOUL ON BREAK', '8-Ball spotted • Opponent gets Ball in Hand');
+      } else {
+        continueTurn('8-BALL SPOTTED', 'Break pocketed the 8-Ball — Shoot again');
+      }
+      game.isBreakShot = false;
+      return;
+    }
+
+    const remainingBeforeShot = activeGroup ? getRemainingGroupBalls(activeGroup).length : 7;
+    let legal8BallWin = (activeGroup !== null) && (remainingBeforeShot === 0) && !cueScratched && (firstHitBall === 8);
+    let lossReason = '8-Ball was pocketed illegally!';
+
+    if (cueScratched) {
+      legal8BallWin = false;
+      lossReason = 'Scratched while pocketing the 8-Ball!';
+    } else if (remainingBeforeShot > 0 || activeGroup === null) {
+      legal8BallWin = false;
+      lossReason = '8-Ball was pocketed before clearing your group!';
+    } else if (isPlayer && userData.callPocket && game.calledPocketId !== null && eightDetail.pocketId !== game.calledPocketId) {
+      legal8BallWin = false;
+      lossReason = '8-Ball dropped into an uncalled pocket!';
+    } else if (isPlayer && userData.bankThe8 && (ballRailHits[8] || 0) < 1) {
+      legal8BallWin = false;
+      lossReason = 'Bank-the-8 Rule: 8-Ball did not hit a cushion first!';
+    }
+
+    if (legal8BallWin) {
+      endMatch(isPlayer ? 'player' : 'ai', isPlayer ? 'You legally pocketed the 8-Ball!' : 'AI legally pocketed the 8-Ball!');
+    } else {
+      endMatch(isPlayer ? 'ai' : 'player', lossReason);
+    }
+    return;
+  }
+
+  if (game.isBreakShot) {
+    game.isBreakShot = false;
+    const validBreak = pottedBalls.length > 0 || breakCushionBalls.size >= 4;
+
+    if (cueScratched) {
+      if (isPlayer) game.playerCommittedFoul = true;
+      respawnCueBall(true);
+      switchTurn('FOUL: BREAK SCRATCH', 'Opponent has Ball in Hand behind head string');
+      return;
+    }
+
+    if (!validBreak) {
+      if (isPlayer) game.playerCommittedFoul = true;
+      respawnCueBall(true);
+      switchTurn('ILLEGAL BREAK', 'Less than 4 balls hit a cushion — Opponent Ball in Hand');
+      return;
+    }
+
+    if (pottedBalls.length > 0) {
+      if (isPlayer) {
+        game.playerTurnPotStreak += pottedBalls.length;
+        if (game.playerTurnPotStreak >= 3) unlockAchievement('break_run');
+      }
+      continueTurn('OPEN TABLE', 'Table is still Open — Pocket a Solid or Stripe to claim it!');
+    } else {
+      switchTurn(isPlayer ? "AI'S TURN" : 'YOUR TURN', 'Open Table');
+    }
+    return;
+  }
+
+  let foulReason = null;
+
+  if (cueScratched) {
+    foulReason = 'Cue ball scratched into a pocket!';
+  } else if (firstHitBall === null) {
+    foulReason = 'Cue ball failed to hit any object ball!';
+  } else if (activeGroup === null) {
+    if (firstHitBall === 8) foulReason = 'Hit the 8-Ball first on an Open Table!';
+  } else {
+    const remCount = getRemainingGroupBalls(activeGroup).length;
+    if (remCount > 0) {
+      if (!isBallInGroup(firstHitBall, activeGroup)) {
+        foulReason = `Must hit your group (${activeGroup.toUpperCase()}) first!`;
+      }
+    } else if (firstHitBall !== 8) {
+      foulReason = 'Must hit the 8-Ball first!';
+    }
+  }
+
+  if (!foulReason && pottedBalls.length === 0 && railContactsAfterHit === 0) {
+    foulReason = 'No ball hit a cushion after contact!';
+  }
+
+  if (foulReason) {
+    if (isPlayer) game.playerCommittedFoul = true;
+    triggerHaptic([40, 40, 40]);
+    respawnCueBall(false);
+    switchTurn('FOUL!', foulReason);
+    return;
+  }
+
+  // Filter potted balls by Called Pocket if Call Every Pocket is enabled for Player
+  let validPottedDetails = pottedDetails;
+  if (isPlayer && userData.callPocket && game.calledPocketId !== null) {
+    validPottedDetails = pottedDetails.filter(d => d.pocketId === game.calledPocketId);
+  }
+  const validPottedIds = validPottedDetails.map(d => d.id);
+
+  if (activeGroup === null && validPottedIds.length > 0) {
+    const firstPotted = validPottedIds[0];
+    const claimedGroup = isBallInGroup(firstPotted, 'solids') ? 'solids' : 'stripes';
+    const otherGroup = claimedGroup === 'solids' ? 'stripes' : 'solids';
+
+    if (isPlayer) {
+      game.playerGroup = claimedGroup;
+      game.aiGroup = otherGroup;
+      game.playerTurnPotStreak += validPottedIds.length;
+      if (game.playerTurnPotStreak >= 3) unlockAchievement('break_run');
+    } else {
+      game.aiGroup = claimedGroup;
+      game.playerGroup = otherGroup;
+    }
+    updateBallHUD();
+    continueTurn(
+      isPlayer ? `YOU ARE ${claimedGroup.toUpperCase()}` : `AI IS ${claimedGroup.toUpperCase()}`,
+      'Keep shooting!'
+    );
+    return;
+  }
+
+  const pottedOwnBall = activeGroup
+    ? validPottedIds.some(id => isBallInGroup(id, activeGroup))
+    : validPottedIds.length > 0;
+
+  if (pottedOwnBall) {
+    if (isPlayer) {
+      game.playerTurnPotStreak += validPottedIds.length;
+      if (game.playerTurnPotStreak >= 3) unlockAchievement('break_run');
+    }
+    continueTurn(isPlayer ? 'NICE SHOT!' : 'AI SCORED', isPlayer ? 'Your turn continues' : 'AI continues shooting');
+  } else {
+    const msg = (isPlayer && userData.callPocket && pottedBalls.length > 0)
+      ? 'Ball dropped in an uncalled pocket'
+      : (activeGroup ? `Target: ${(isPlayer ? game.aiGroup : game.playerGroup).toUpperCase()}` : 'Open Table');
+    switchTurn(isPlayer ? "AI'S TURN" : 'YOUR TURN', msg);
+  }
+}
+
+function endDailyChallenge(won, reason) {
+  game.phase = 'gameover';
+  const badge = document.getElementById('gameover-badge');
+  const title = document.getElementById('gameover-title');
+  const sub = document.getElementById('gameover-reason');
+  const againBtn = document.getElementById('btn-gameover-again');
+
+  if (won) {
+    const todayStr = game.dailyScenario.dateStr;
+    if (!userData.dailyCompletedDates.includes(todayStr)) {
+      userData.dailyCompletedDates.push(todayStr);
+      saveUserData();
+    }
+    unlockAchievement('daily_regular');
+    if (userData.dailyCompletedDates.length >= 3) {
+      unlockAchievement('hat_trick');
+    }
+
+    badge.textContent = `DAILY CLEARED • ${todayStr}`;
+    badge.className = 'inline-block px-3 py-1 rounded-full bg-[#38e0f8]/15 text-[#38e0f8] text-xs font-black uppercase tracking-wider mb-2';
+    title.textContent = 'CHALLENGE COMPLETE!';
+    againBtn.textContent = 'REPLAY TODAY';
+    triggerHaptic([50, 40, 80]);
+  } else {
+    badge.textContent = 'DAILY CHALLENGE';
+    badge.className = 'inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 text-xs font-black uppercase tracking-wider mb-2';
+    title.textContent = 'TRY AGAIN!';
+    againBtn.textContent = 'RETRY CHALLENGE';
+  }
+  sub.textContent = reason;
+  showElement('gameover-modal');
+}
+
+function respawnCueBall(kitchenOnly) {
+  const cb = getCueBall();
+  cb.potted = false;
+  cb.vx = 0;
+  cb.vy = 0;
+  cb.spinX = 0;
+  cb.spinY = 0;
+  cb.x = HEAD_STRING_X - 40;
+  cb.y = TABLE_H / 2;
+
+  while (isOverlappingAnyBall(cb.x, cb.y, 0)) {
+    cb.y += BALL_R * 2.2;
+    if (cb.y > TABLE_H - BALL_R * 2) {
+      cb.y = BALL_R * 2;
+      cb.x -= BALL_R * 2.2;
+    }
+  }
+
+  game.ballInHand = true;
+  game.kitchenOnly = kitchenOnly;
+}
+
+function respawnBall8() {
+  const b8 = game.balls.find(b => b.id === 8);
+  if (!b8) return;
+  b8.potted = false;
+  b8.vx = 0;
+  b8.vy = 0;
+  b8.x = FOOT_SPOT_X;
+  b8.y = FOOT_SPOT_Y;
+  while (isOverlappingAnyBall(b8.x, b8.y, 8)) {
+    b8.x += BALL_R * 2.1;
+  }
+  updateBallHUD();
+}
+
+function isOverlappingAnyBall(x, y, ignoreId) {
+  for (const b of game.balls) {
+    if (b.id === ignoreId || b.potted) continue;
+    if (Math.hypot(b.x - x, b.y - y) < BALL_R * 2.05) return true;
+  }
+  return false;
+}
+
+function continueTurn(title, sub) {
+  game.phase = 'aiming';
+  game.calledPocketId = null;
+  updateTableHelperPill();
+  startTurnTimer();
+  showBanner(title, sub, 1600);
+  if (game.turn === 'ai') {
+    scheduleAIShot();
+  }
+}
+
+function switchTurn(title, sub) {
+  game.turn = game.turn === 'player' ? 'ai' : 'player';
+  game.phase = 'aiming';
+  game.calledPocketId = null;
+  if (game.turn === 'player') {
+    game.playerTurnPotStreak = 0;
+  }
+  updateTableHelperPill();
+  startTurnTimer();
+  showBanner(title, sub, 2100);
+
+  if (game.turn === 'ai') {
+    scheduleAIShot();
+  }
+}
+
+function endMatch(winner, reason) {
+  game.phase = 'gameover';
+  const playerWon = winner === 'player';
+
+  userData.stats.played++;
+  if (playerWon) {
+    userData.stats.wins++;
+    unlockAchievement('pool_shark');
+    if (!game.playerCommittedFoul) unlockAchievement('clean_sweep');
+    if (userData.callPocket) unlockAchievement('called_it');
+    if (userData.bankThe8) unlockAchievement('rail_artist');
+    if (userData.difficulty === 'pro') unlockAchievement('grandmaster');
+  }
+  saveUserData();
+
+  const badge = document.getElementById('gameover-badge');
+  const title = document.getElementById('gameover-title');
+  const sub = document.getElementById('gameover-reason');
+  document.getElementById('btn-gameover-again').textContent = 'PLAY AGAIN';
+
+  if (playerWon) {
+    badge.textContent = 'VICTORY';
+    badge.className = 'inline-block px-3 py-1 rounded-full bg-[#38e0f8]/15 text-[#38e0f8] text-xs font-black uppercase tracking-wider mb-2';
+    title.textContent = 'YOU WIN!';
+    triggerHaptic([50, 40, 80]);
+  } else {
+    badge.textContent = 'DEFEAT';
+    badge.className = 'inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 text-xs font-black uppercase tracking-wider mb-2';
+    title.textContent = 'AI WINS!';
+  }
+  sub.textContent = reason;
+  showElement('gameover-modal');
+}
+
+/* -------------------- 12. MULTI-DIFFICULTY AI OPPONENT -------------------- */
+function scheduleAIShot() {
+  game.phase = 'ai_thinking';
+  setTimeout(() => {
+    if (game.screen !== 'game' || game.turn !== 'ai' || game.phase === 'gameover') return;
+    performAIShot();
+  }, 1100);
+}
+
+function performAIShot() {
+  const cb = getCueBall();
+  if (!cb || cb.potted) return;
+
+  if (game.ballInHand) {
+    const maxX = game.kitchenOnly ? HEAD_STRING_X - BALL_R : TABLE_W - BALL_R * 2;
+    let placed = false;
+    for (let tries = 0; tries < 40; tries++) {
+      const rx = BALL_R * 2 + Math.random() * (maxX - BALL_R * 2);
+      const ry = BALL_R * 2 + Math.random() * (TABLE_H - BALL_R * 4);
+      if (!isOverlappingAnyBall(rx, ry, 0)) {
+        cb.x = rx;
+        cb.y = ry;
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) respawnCueBall(game.kitchenOnly);
+    game.ballInHand = false;
+    game.kitchenOnly = false;
+    updateTableHelperPill();
+  }
+
+  let targets = [];
+  if (game.aiGroup === null) {
+    targets = game.balls.filter(b => !b.potted && b.id !== 0 && b.id !== 8);
+  } else {
+    const rem = getRemainingGroupBalls(game.aiGroup);
+    targets = rem.length > 0 ? rem : game.balls.filter(b => !b.potted && b.id === 8);
+  }
+
+  if (targets.length === 0) targets = game.balls.filter(b => !b.potted && b.id !== 0);
+
+  let bestShot = null;
+  let bestScore = -Infinity;
+
+  for (const t of targets) {
+    for (const p of POCKETS) {
+      const toPocketX = p.x - t.x;
+      const toPocketY = p.y - t.y;
+      const distPocket = Math.hypot(toPocketX, toPocketY);
+      const dirX = toPocketX / distPocket;
+      const dirY = toPocketY / distPocket;
+
+      const aimX = t.x - dirX * (BALL_R * 2);
+      const aimY = t.y - dirY * (BALL_R * 2);
+
+      const shotVecX = aimX - cb.x;
+      const shotVecY = aimY - cb.y;
+      const distCue = Math.hypot(shotVecX, shotVecY);
+      const shotAngle = Math.atan2(shotVecY, shotVecX);
+
+      const cutCos = (shotVecX / distCue) * dirX + (shotVecY / distCue) * dirY;
+      if (cutCos <= 0.12) continue;
+
+      const pred = calculateShotPrediction(shotAngle);
+      if (!pred || pred.hitType !== 'ball' || pred.hitBall.id !== t.id) continue;
+
+      let score = cutCos * 120 - distPocket * 0.15 - distCue * 0.1;
+      if (pred.objTrace && pred.objTrace.hitPocket) score += 80;
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestShot = { angle: shotAngle, power: Math.min(0.88, Math.max(0.42, (distCue + distPocket) / 900)) };
+      }
+    }
+  }
+
+  if (!bestShot) {
+    const fallbackTarget = targets[Math.floor(Math.random() * targets.length)];
+    const fallbackAngle = Math.atan2(fallbackTarget.y - cb.y, fallbackTarget.x - cb.x);
+    bestShot = { angle: fallbackAngle, power: 0.65 };
+  }
+
+  const jitterMap = {
+    beginner: 0.14,
+    medium:   0.065,
+    hard:     0.025,
+    pro:      0.004
+  };
+  const jitter = jitterMap[userData.difficulty] ?? 0.06;
+  const finalAngle = bestShot.angle + (Math.random() * 2 - 1) * jitter;
+
+  game.aimAngle = finalAngle;
+  const aiSpinY = userData.difficulty === 'pro' ? -0.25 : 0;
+
+  setTimeout(() => {
+    if (game.turn === 'ai' && game.phase === 'ai_thinking') {
+      executeShot(finalAngle, bestShot.power, 0, aiSpinY);
+    }
+  }, 450);
+}
+
+/* -------------------- 13. INSTANT REPLAY SYSTEM -------------------- */
+function startReplay() {
+  if (game.phase !== 'aiming' || game.replayFrames.length < 5) return;
+  game.phase = 'replay';
+  game.replayIndex = 0;
+  showElement('replay-badge');
+}
+
+function stopReplay() {
+  if (game.phase !== 'replay') return;
+  const lastFrame = game.replayFrames[game.replayFrames.length - 1];
+  if (lastFrame) {
+    lastFrame.forEach(saved => {
+      const b = game.balls.find(ball => ball.id === saved.id);
+      if (b) {
+        b.x = saved.x;
+        b.y = saved.y;
+        b.potted = saved.potted;
+        b.vx = 0;
+        b.vy = 0;
+      }
+    });
+  }
+  game.phase = 'aiming';
+  hideElement('replay-badge');
+}
+
+/* -------------------- 14. DARK LUXURY VIP CLUB CANVAS RENDERING -------------------- */
+const canvas = document.getElementById('pool-canvas');
+const ctx = canvas.getContext('2d');
+let renderScale = 1;
+
+let feltPatternCanvas = null;
+function getFeltPattern() {
+  if (feltPatternCanvas) return feltPatternCanvas;
+  const pCanvas = document.createElement('canvas');
+  pCanvas.width = 64;
+  pCanvas.height = 64;
+  const pCtx = pCanvas.getContext('2d');
+  const imgData = pCtx.createImageData(64, 64);
+  const data = imgData.data;
+
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 64; x++) {
+      const idx = (y * 64 + x) * 4;
+      const weave = ((x + y) % 2 === 0 ? 10 : -10) + ((x % 4 === 0 && y % 4 === 0) ? 8 : 0);
+      const grain = (Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+      const val = 128 + weave + (grain - 0.5) * 22;
+      data[idx] = val;
+      data[idx + 1] = val;
+      data[idx + 2] = val;
+      data[idx + 3] = 20;
+    }
+  }
+  pCtx.putImageData(imgData, 0, 0);
+  feltPatternCanvas = pCanvas;
+  return pCanvas;
+}
+
+function resizeCanvas() {
+  const wrapper = document.getElementById('canvas-wrapper');
+  if (!wrapper) return;
+  const rect = wrapper.getBoundingClientRect();
+  const availW = Math.max(200, rect.width - 6);
+  const availH = Math.max(120, rect.height - 6);
+
+  const aspect = FULL_W / FULL_H;
+  let drawW = availW;
+  let drawH = drawW / aspect;
+
+  if (drawH > availH) {
+    drawH = availH;
+    drawW = drawH * aspect;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.style.width = `${Math.floor(drawW)}px`;
+  canvas.style.height = `${Math.floor(drawH)}px`;
+  canvas.width = Math.floor(drawW * dpr);
+  canvas.height = Math.floor(drawH * dpr);
+  renderScale = canvas.width / FULL_W;
+}
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => {
+  setTimeout(resizeCanvas, 120);
+  setTimeout(resizeCanvas, 350);
+});
+
+function renderTable() {
+  ctx.save();
+  ctx.scale(renderScale, renderScale);
+
+  const theme = FELT_THEMES[userData.feltColor] || FELT_THEMES.black;
+
+  // 1. Brushed Matte-Black Architectural Rails
+  const railGrad = ctx.createLinearGradient(0, 0, FULL_W, FULL_H);
+  railGrad.addColorStop(0, theme.railMid);
+  railGrad.addColorStop(0.35, theme.rail);
+  railGrad.addColorStop(0.7, theme.railMid);
+  railGrad.addColorStop(1, theme.railTrim);
+
+  ctx.fillStyle = railGrad;
+  roundRect(ctx, 0, 0, FULL_W, FULL_H, 28);
+  ctx.fill();
+
+  // Subtle Brushed Rose-Gold Outer Pinstripe
+  ctx.strokeStyle = 'rgba(231, 188, 165, 0.35)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, 3, 3, FULL_W - 6, FULL_H - 6, 26);
+  ctx.stroke();
+
+  // Inner Cushion Bezel Shadow
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+  ctx.lineWidth = 3;
+  roundRect(ctx, RAIL_SIZE - 4, RAIL_SIZE - 4, TABLE_W + 8, TABLE_H + 8, 10);
+  ctx.stroke();
+
+  // Metallic Rose-Gold Corner & Side Castings
+  drawRoseGoldPocketPlates(ctx);
+
+  // Rose-Gold Diamond Sights along Rails
+  for (let i = 1; i <= 7; i++) {
+    if (i === 4) continue;
+    const dx = RAIL_SIZE + (TABLE_W / 8) * i;
+    drawRoseGoldDiamond(ctx, dx, RAIL_SIZE * 0.44, 3.8);
+    drawRoseGoldDiamond(ctx, dx, FULL_H - RAIL_SIZE * 0.44, 3.8);
+  }
+  for (let j = 1; j <= 3; j++) {
+    const dy = RAIL_SIZE + (TABLE_H / 4) * j;
+    drawRoseGoldDiamond(ctx, RAIL_SIZE * 0.44, dy, 3.8);
+    drawRoseGoldDiamond(ctx, FULL_W - RAIL_SIZE * 0.44, dy, 3.8);
+  }
+
+  ctx.translate(RAIL_SIZE, RAIL_SIZE);
+
+  // 2. Slate Charcoal Worsted Cloth with Overhead Studio Spotlight
+  const feltGrad = ctx.createRadialGradient(
+    TABLE_W * 0.5, TABLE_H * 0.5, 20,
+    TABLE_W * 0.5, TABLE_H * 0.5, TABLE_W * 0.68
+  );
+  feltGrad.addColorStop(0, theme.light);
+  feltGrad.addColorStop(0.55, theme.main);
+  feltGrad.addColorStop(1, theme.dark);
+  ctx.fillStyle = feltGrad;
+  ctx.fillRect(0, 0, TABLE_W, TABLE_H);
+
+  // Warm-White Overhead Lounge Spotlight Glow
+  const lampTint = ctx.createRadialGradient(
+    TABLE_W * 0.5, TABLE_H * 0.5, 10,
+    TABLE_W * 0.5, TABLE_H * 0.5, TABLE_W * 0.46
+  );
+  lampTint.addColorStop(0, 'rgba(255, 245, 232, 0.08)');
+  lampTint.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = lampTint;
+  ctx.fillRect(0, 0, TABLE_W, TABLE_H);
+
+  const pattern = ctx.createPattern(getFeltPattern(), 'repeat');
+  if (pattern) {
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, TABLE_W, TABLE_H);
+  }
+
+  // Deep Cushion Under-Shadow
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.68)';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(0, 0, TABLE_W, TABLE_H);
+
+  // Rose-Gold Inner Cushion Trim
+  ctx.strokeStyle = 'rgba(231, 188, 165, 0.16)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(1, 1, TABLE_W - 2, TABLE_H - 2);
+
+  // 3. Bank-the-8 Glowing Rail Highlights
+  const canShowAim = (game.phase === 'aiming' && game.turn === 'player') ||
+                     (game.phase === 'ai_thinking' && game.turn === 'ai');
+  const pred = (canShowAim && !getCueBall().potted) ? calculateShotPrediction(game.aimAngle) : null;
+
+  if (userData.bankThe8 && isPlayerShootingForEight() && game.turn === 'player' && game.phase === 'aiming') {
+    drawBank8RailHighlights(ctx, pred);
+  }
+
+  // Head String & Foot Spot
+  ctx.strokeStyle = 'rgba(231, 188, 165, 0.22)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(HEAD_STRING_X, 0);
+  ctx.lineTo(HEAD_STRING_X, TABLE_H);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(231, 188, 165, 0.45)';
+  ctx.beginPath();
+  ctx.arc(FOOT_SPOT_X, FOOT_SPOT_Y, 4.2, 0, Math.PI * 2);
+  ctx.arc(HEAD_STRING_X, TABLE_H / 2, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (game.ballInHand && game.kitchenOnly && game.turn === 'player' && game.phase === 'aiming') {
+    ctx.fillStyle = 'rgba(56, 224, 248, 0.06)';
+    ctx.fillRect(0, 0, HEAD_STRING_X, TABLE_H);
+  }
+
+  // 4. 6 Matte-Black Leather Pockets + Call-Pocket Cyan/Rose-Gold Rings
+  const callPocketActive = requiresCalledPocketNow() && game.phase === 'aiming';
+  const pulse = 1 + Math.sin(performance.now() / 170) * 0.12;
+
+  for (const p of POCKETS) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, POCKET_R + 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#0d0e12';
+    ctx.fill();
+
+    const pocketGrad = ctx.createRadialGradient(p.x, p.y + 2, 4, p.x, p.y, POCKET_R);
+    pocketGrad.addColorStop(0, '#010102');
+    pocketGrad.addColorStop(0.78, '#08090c');
+    pocketGrad.addColorStop(1, '#1a1d24');
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, POCKET_R, 0, Math.PI * 2);
+    ctx.fillStyle = pocketGrad;
+    ctx.fill();
+
+    // Call Pocket Visual Ring
+    if (callPocketActive) {
+      const isSelected = game.calledPocketId === p.id;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, (POCKET_R + 4) * (isSelected ? 1.06 : pulse), 0, Math.PI * 2);
+      ctx.strokeStyle = isSelected ? '#38e0f8' : 'rgba(231, 188, 165, 0.85)';
+      ctx.lineWidth = isSelected ? 4 : 2.2;
+      ctx.stroke();
+
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, POCKET_R * 0.72, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 224, 248, 0.28)';
+        ctx.fill();
+      }
+    }
+  }
+
+  // 5. Glowing Cyan Trajectory Guidelines
+  if (canShowAim && !getCueBall().potted) {
+    if (!userData.noGuidelines && game.turn === 'player') {
+      drawAimGuidelines(pred);
+    }
+  }
+
+  // 6. Active Balls
+  for (const b of game.balls) {
+    if (b.potted) continue;
+    drawBall(ctx, b);
+  }
+
+  // Ball-in-Hand Cyan Pulse Ring
+  if (game.ballInHand && game.turn === 'player' && game.phase === 'aiming') {
+    const cb = getCueBall();
+    ctx.beginPath();
+    ctx.arc(cb.x, cb.y, BALL_R * 1.62 * pulse, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(56, 224, 248, 0.92)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+
+  // 7. Cue Stick
+  if (canShowAim && !getCueBall().potted) {
+    drawCueStick(ctx);
+  }
+
+  ctx.restore();
+}
+
+function drawBank8RailHighlights(ctx, pred) {
+  const pulseAlpha = 0.4 + Math.sin(performance.now() / 180) * 0.16;
+  const activeWalls = new Set();
+
+  if (pred) {
+    if (pred.hitType === 'ball' && pred.objSim && pred.objSim.hitWalls) {
+      pred.objSim.hitWalls.forEach(w => activeWalls.add(w));
+    } else if (pred.hitType === 'rail' && pred.kickSim && pred.kickSim.hitWalls) {
+      pred.kickSim.hitWalls.forEach(w => activeWalls.add(w));
+    }
+  }
+
+  const rails = [
+    { name: 'top',    x1: POCKET_R + 10, y1: 3, x2: TABLE_W / 2 - POCKET_R - 6, y2: 3 },
+    { name: 'top',    x1: TABLE_W / 2 + POCKET_R + 6, y1: 3, x2: TABLE_W - POCKET_R - 10, y2: 3 },
+    { name: 'bottom', x1: POCKET_R + 10, y1: TABLE_H - 3, x2: TABLE_W / 2 - POCKET_R - 6, y2: TABLE_H - 3 },
+    { name: 'bottom', x1: TABLE_W / 2 + POCKET_R + 6, y1: TABLE_H - 3, x2: TABLE_W - POCKET_R - 10, y2: TABLE_H - 3 },
+    { name: 'left',   x1: 3, y1: POCKET_R + 10, x2: 3, y2: TABLE_H - POCKET_R - 10 },
+    { name: 'right',  x1: TABLE_W - 3, y1: POCKET_R + 10, x2: TABLE_W - 3, y2: TABLE_H - POCKET_R - 10 }
+  ];
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const r of rails) {
+    const isTargeted = activeWalls.has(r.name);
+    ctx.beginPath();
+    ctx.moveTo(r.x1, r.y1);
+    ctx.lineTo(r.x2, r.y2);
+    if (isTargeted) {
+      ctx.strokeStyle = '#38e0f8';
+      ctx.lineWidth = 6.5;
+      ctx.shadowColor = '#38e0f8';
+      ctx.shadowBlur = 12;
+    } else {
+      ctx.strokeStyle = `rgba(231, 188, 165, ${pulseAlpha})`;
+      ctx.lineWidth = 4;
+      ctx.shadowBlur = 0;
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawRoseGoldPocketPlates(ctx) {
+  const roseGrad = ctx.createLinearGradient(0, 0, FULL_W, FULL_H);
+  roseGrad.addColorStop(0, '#b5795c');
+  roseGrad.addColorStop(0.5, '#f2d2c2');
+  roseGrad.addColorStop(1, '#8a553d');
+
+  ctx.fillStyle = roseGrad;
+  const r = RAIL_SIZE * 0.72;
+  const corners = [
+    [RAIL_SIZE * 0.55, RAIL_SIZE * 0.55],
+    [FULL_W - RAIL_SIZE * 0.55, RAIL_SIZE * 0.55],
+    [RAIL_SIZE * 0.55, FULL_H - RAIL_SIZE * 0.55],
+    [FULL_W - RAIL_SIZE * 0.55, FULL_H - RAIL_SIZE * 0.55]
+  ];
+
+  for (const [cx, cy] of corners) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Side pocket rose-gold collars
+  const sides = [
+    [FULL_W / 2, RAIL_SIZE * 0.35],
+    [FULL_W / 2, FULL_H - RAIL_SIZE * 0.35]
+  ];
+  for (const [sx, sy] of sides) {
+    roundRect(ctx, sx - 28, sy - 10, 56, 20, 8);
+    ctx.fill();
+  }
+}
+
+function drawRoseGoldDiamond(ctx, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = '#e7bca5';
+  ctx.fillRect(-size, -size, size * 2, size * 2);
+  ctx.restore();
+}
+
+function drawPolyPath(ctx, points, strokeStyle, lineWidth, dashed = false, glowColor = null) {
+  if (!points || points.length < 2) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i].x, points[i].y);
+  }
+  ctx.strokeStyle = strokeStyle;
+  ctx.lineWidth = lineWidth;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (dashed) ctx.setLineDash([5, 4]);
+  if (glowColor) {
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = 10;
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawAimGuidelines(pred) {
+  if (!pred) return;
+  const pRatio = pred.powerRatio || 0.55;
+  const powerAlphaBoost = 0.72 + pRatio * 0.28;
+  const lineWeightBoost = 2.0 + pRatio * 0.9;
+
+  ctx.save();
+
+  if (pred.hitType === 'ball') {
+    // 1. Primary Cue Ball Curved/Squirt-Adjusted Path to Ghost Ball
+    drawPolyPath(
+      ctx,
+      pred.primarySim.points,
+      `rgba(56, 224, 248, ${powerAlphaBoost})`,
+      lineWeightBoost,
+      false,
+      '#38e0f8'
+    );
+
+    // Ghost Ball Impact Reticle
+    ctx.beginPath();
+    ctx.arc(pred.ghostX, pred.ghostY, BALL_R, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(56, 224, 248, ${0.1 + pRatio * 0.12})`;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(56, 224, 248, 0.95)';
+    ctx.lineWidth = 1.9;
+    ctx.stroke();
+
+    let isIllegalTarget = false;
+    if (game.mode === 'ai' && !game.isBreakShot) {
+      if (game.playerGroup === null) {
+        isIllegalTarget = pred.hitBall.id === 8;
+      } else {
+        const rem = getRemainingGroupBalls(game.playerGroup);
+        isIllegalTarget = rem.length > 0
+          ? !isBallInGroup(pred.hitBall.id, game.playerGroup)
+          : pred.hitBall.id !== 8;
+      }
+    } else if (game.mode === 'daily') {
+      const rem = getRemainingGroupBalls('solids');
+      isIllegalTarget = rem.length > 0 ? pred.hitBall.id === 8 : pred.hitBall.id !== 8;
+    }
+
+    // 2. Target Object Ball Trajectory (Before and After Cushion Bounces)
+    const objPts = pred.objSim.points;
+    const preBounceObj = [];
+    const postBounceObj = [];
+    for (const pt of objPts) {
+      if (pt.bounce === 0) preBounceObj.push(pt);
+      else {
+        if (postBounceObj.length === 0 && preBounceObj.length > 0) {
+          postBounceObj.push(preBounceObj[preBounceObj.length - 1]);
+        }
+        postBounceObj.push(pt);
+      }
+    }
+
+    const objColor = isIllegalTarget
+      ? `rgba(244, 63, 94, ${powerAlphaBoost})`
+      : `rgba(56, 224, 248, ${powerAlphaBoost})`;
+
+    drawPolyPath(ctx, preBounceObj, objColor, lineWeightBoost + 0.5, false, isIllegalTarget ? '#f43f5e' : '#38e0f8');
+    drawPolyPath(ctx, postBounceObj, objColor, lineWeightBoost, true, null);
+
+    // Bounce markers on object ball path
+    for (const pt of objPts) {
+      if (pt.isBouncePoint) {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = isIllegalTarget ? '#f43f5e' : '#38e0f8';
+        ctx.fill();
+      }
+    }
+
+    if (pred.objSim.hitPocket && !isIllegalTarget) {
+      ctx.beginPath();
+      ctx.arc(pred.objSim.endX, pred.objSim.endY, BALL_R * 0.88, 0, Math.PI * 2);
+      ctx.strokeStyle = '#38e0f8';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+    }
+
+    // 3. Post-Impact Cue Ball Follow / Stun / Draw Curve (Rose-Gold Dashed Arc)
+    if (pred.cuePostSim && pred.cuePostSim.points.length > 1) {
+      drawPolyPath(
+        ctx,
+        pred.cuePostSim.points,
+        `rgba(231, 188, 165, ${0.75 + pRatio * 0.25})`,
+        2.2 + pRatio * 0.4,
+        true,
+        null
+      );
+
+      // End resting spot indicator for Follow / Draw curve
+      ctx.beginPath();
+      ctx.arc(pred.cuePostSim.endX, pred.cuePostSim.endY, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = pred.cuePostSim.hitPocket ? '#f43f5e' : '#e7bca5';
+      ctx.fill();
+    }
+
+    if (isIllegalTarget) {
+      ctx.beginPath();
+      ctx.arc(pred.hitBall.x, pred.hitBall.y, BALL_R + 3.5, 0, Math.PI * 2);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+  } else if (pred.kickSim) {
+    // Open Rail Kick-Shot Adaptive Curve & Running/Check English Rebounds
+    const kickPts = pred.kickSim.points;
+    const preKick = [];
+    const postKick = [];
+    for (const pt of kickPts) {
+      if (pt.bounce === 0) preKick.push(pt);
+      else {
+        if (postKick.length === 0 && preKick.length > 0) {
+          postKick.push(preKick[preKick.length - 1]);
+        }
+        postKick.push(pt);
+      }
+    }
+
+    drawPolyPath(ctx, preKick, `rgba(56, 224, 248, ${powerAlphaBoost})`, lineWeightBoost, false, '#38e0f8');
+    drawPolyPath(ctx, postKick, `rgba(56, 224, 248, ${powerAlphaBoost * 0.9})`, lineWeightBoost, true, null);
+
+    for (const pt of kickPts) {
+      if (pt.isBouncePoint) {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, BALL_R * 0.85, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 224, 248, 0.85)';
+        ctx.lineWidth = 1.7;
+        ctx.stroke();
+      }
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawBall(ctx, b) {
+  ctx.save();
+
+  const lightDx = (b.x - TABLE_W * 0.5) / TABLE_W;
+  const lightDy = (b.y - TABLE_H * 0.5) / TABLE_H;
+  const shadowOffX = 2.5 + lightDx * 5.0;
+  const shadowOffY = 3.4 + lightDy * 5.0;
+
+  ctx.beginPath();
+  ctx.arc(b.x + shadowOffX, b.y + shadowOffY, BALL_R * 1.04, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
+  ctx.clip();
+
+  const baseColor = BALL_COLORS[b.id] || '#f7f5f0';
+  const isStripe = b.id >= 9 && b.id <= 15;
+
+  if (isStripe) {
+    ctx.fillStyle = '#f7f5f0';
+    ctx.fillRect(b.x - BALL_R, b.y - BALL_R, BALL_R * 2, BALL_R * 2);
+
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(Math.atan2(b.rollAxisY, b.rollAxisX));
+    const stripeShift = Math.sin(b.rollAngle) * (BALL_R * 0.25);
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(-BALL_R, -BALL_R * 0.56 + stripeShift, BALL_R * 2, BALL_R * 1.12);
+    ctx.restore();
+  } else if (b.id === 0) {
+    ctx.fillStyle = '#f7f5f0';
+    ctx.fillRect(b.x - BALL_R, b.y - BALL_R, BALL_R * 2, BALL_R * 2);
+  } else {
+    ctx.fillStyle = baseColor;
+    ctx.fillRect(b.x - BALL_R, b.y - BALL_R, BALL_R * 2, BALL_R * 2);
+  }
+
+  if (b.id > 0) {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, BALL_R * 0.48, 0, Math.PI * 2);
+    ctx.fillStyle = '#f7f5f0';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(15, 18, 25, 0.22)';
+    ctx.lineWidth = 0.6;
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f1218';
+    ctx.font = '800 9.5px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(b.id), b.x, b.y + 0.5);
+  } else if (Math.hypot(game.spinX, game.spinY) > 0.08 && game.turn === 'player') {
+    ctx.beginPath();
+    ctx.arc(b.x + game.spinX * BALL_R * 0.55, b.y + game.spinY * BALL_R * 0.55, 2.7, 0, Math.PI * 2);
+    ctx.fillStyle = '#e11d48';
+    ctx.fill();
+  }
+
+  const shadeGrad = ctx.createRadialGradient(
+    b.x - BALL_R * 0.36, b.y - BALL_R * 0.38, BALL_R * 0.06,
+    b.x, b.y, BALL_R * 1.05
+  );
+  shadeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
+  shadeGrad.addColorStop(0.25, 'rgba(255, 255, 255, 0.14)');
+  shadeGrad.addColorStop(0.62, 'rgba(0, 0, 0, 0.08)');
+  shadeGrad.addColorStop(1, 'rgba(0, 0, 0, 0.58)');
+  ctx.fillStyle = shadeGrad;
+  ctx.fillRect(b.x - BALL_R, b.y - BALL_R, BALL_R * 2, BALL_R * 2);
+
+  ctx.beginPath();
+  ctx.ellipse(b.x - BALL_R * 0.34, b.y - BALL_R * 0.36, BALL_R * 0.22, BALL_R * 0.14, -Math.PI / 4, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawCueStick(ctx) {
+  const cb = getCueBall();
+  const cue = getEquippedCue();
+  const pullBack = 18 + game.powerPull * 120;
+  const cueLength = 355;
+
+  ctx.save();
+  ctx.translate(cb.x, cb.y);
+  ctx.rotate(game.aimAngle + Math.PI);
+
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+  ctx.fillRect(pullBack + 2, 5, cueLength, 7.5);
+
+  ctx.fillStyle = '#38e0f8';
+  ctx.beginPath();
+  ctx.arc(pullBack + 2, 0, 2.7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(pullBack + 3, -2.6, 11, 5.2);
+
+  const shaftGrad = ctx.createLinearGradient(0, -4.5, 0, 4.5);
+  shaftGrad.addColorStop(0, '#ffffff');
+  shaftGrad.addColorStop(0.35, cue.shaftColor);
+  shaftGrad.addColorStop(1, '#1e2028');
+
+  ctx.beginPath();
+  ctx.moveTo(pullBack + 14, -2.7);
+  ctx.lineTo(pullBack + 195, -4.4);
+  ctx.lineTo(pullBack + 195, 4.4);
+  ctx.lineTo(pullBack + 14, 2.7);
+  ctx.closePath();
+  ctx.fillStyle = shaftGrad;
+  ctx.fill();
+
+  ctx.fillStyle = cue.accentColor;
+  ctx.fillRect(pullBack + 195, -4.6, 11, 9.2);
+
+  ctx.beginPath();
+  ctx.moveTo(pullBack + 206, -4.6);
+  ctx.lineTo(pullBack + cueLength - 8, -6.4);
+  ctx.lineTo(pullBack + cueLength - 8, 6.4);
+  ctx.lineTo(pullBack + 206, 4.6);
+  ctx.closePath();
+  ctx.fillStyle = cue.buttColor;
+  ctx.fill();
+
+  ctx.fillStyle = cue.inlayColor || '#38e0f8';
+  for (let d = 225; d < 325; d += 32) {
+    ctx.beginPath();
+    ctx.moveTo(pullBack + d, 0);
+    ctx.lineTo(pullBack + d + 9, -2.3);
+    ctx.lineTo(pullBack + d + 18, 0);
+    ctx.lineTo(pullBack + d + 9, 2.3);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#090a0d';
+  roundRect(ctx, pullBack + cueLength - 8, -6.0, 8, 12.0, 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* -------------------- 15. TOUCH & POINTER INPUT CONTROLLERS -------------------- */
+let dragMode = null;
+let draggingCueBall = false;
+let fineTuneLastY = 0;
+
+function screenToTableCoords(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = FULL_W / rect.width;
+  const scaleY = FULL_H / rect.height;
+  const fullX = (clientX - rect.left) * scaleX;
+  const fullY = (clientY - rect.top) * scaleY;
+  return {
+    x: fullX - RAIL_SIZE,
+    y: fullY - RAIL_SIZE
+  };
+}
+
+function clampCueBallPos(x, y) {
+  const minX = BALL_R + 2;
+  const maxX = game.kitchenOnly ? (HEAD_STRING_X - BALL_R) : (TABLE_W - BALL_R - 2);
+  const minY = BALL_R + 2;
+  const maxY = TABLE_H - BALL_R - 2;
+
+  let cx = Math.max(minX, Math.min(maxX, x));
+  let cy = Math.max(minY, Math.min(maxY, y));
+
+  for (const b of game.balls) {
+    if (b.id === 0 || b.potted) continue;
+    const dx = cx - b.x;
+    const dy = cy - b.y;
+    const dist = Math.hypot(dx, dy);
+    const minSep = BALL_R * 2.05;
+    if (dist < minSep) {
+      const ang = dist > 0.001 ? Math.atan2(dy, dx) : 0;
+      cx = Math.max(minX, Math.min(maxX, b.x + Math.cos(ang) * minSep));
+      cy = Math.max(minY, Math.min(maxY, b.y + Math.sin(ang) * minSep));
+    }
+  }
+  return { x: cx, y: cy };
+}
+
+function handleCanvasDown(clientX, clientY) {
+  ensureAudio();
+  if (game.phase !== 'aiming' || game.turn !== 'player') return;
+  hideElement('spin-popover');
+
+  const pt = screenToTableCoords(clientX, clientY);
+  const cb = getCueBall();
+  if (!cb || cb.potted) return;
+
+  // Check if player tapped a pocket when Call Every Pocket is active
+  if (requiresCalledPocketNow()) {
+    for (const p of POCKETS) {
+      if (Math.hypot(pt.x - p.x, pt.y - p.y) < POCKET_R * 1.65) {
+        game.calledPocketId = p.id;
+        playSound('chalk');
+        triggerHaptic(20);
+        updateTableHelperPill();
+        return;
+      }
+    }
+  }
+
+  if (game.ballInHand && Math.hypot(pt.x - cb.x, pt.y - cb.y) < BALL_R * 3.0) {
+    draggingCueBall = true;
+    dragMode = 'canvas';
+    return;
+  }
+
+  draggingCueBall = false;
+  dragMode = 'canvas';
+  game.aimAngle = Math.atan2(pt.y - cb.y, pt.x - cb.x);
+}
+
+function handleCanvasMove(clientX, clientY) {
+  if (dragMode !== 'canvas' || game.phase !== 'aiming' || game.turn !== 'player') return;
+  const pt = screenToTableCoords(clientX, clientY);
+  const cb = getCueBall();
+  if (!cb || cb.potted) return;
+
+  if (draggingCueBall) {
+    const pos = clampCueBallPos(pt.x, pt.y);
+    cb.x = pos.x;
+    cb.y = pos.y;
+  } else {
+    game.aimAngle = Math.atan2(pt.y - cb.y, pt.x - cb.x);
+  }
+}
+
+function handleCanvasUp() {
+  if (dragMode === 'canvas') {
+    dragMode = null;
+    draggingCueBall = false;
+  }
+}
+
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (e.touches.length > 0) handleCanvasDown(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length > 0) handleCanvasMove(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+canvas.addEventListener('touchend', e => {
+  e.preventDefault();
+  handleCanvasUp();
+}, { passive: false });
+
+canvas.addEventListener('mousedown', e => {
+  handleCanvasDown(e.clientX, e.clientY);
+});
+
+window.addEventListener('mousemove', e => {
+  if (dragMode === 'canvas') handleCanvasMove(e.clientX, e.clientY);
+});
+
+window.addEventListener('mouseup', () => {
+  if (dragMode === 'canvas') handleCanvasUp();
+});
+
+// Power Slider Input
+const powerTrack = document.getElementById('power-track');
+
+function updatePowerSliderUI(ratio) {
+  const clamped = Math.max(0, Math.min(1, ratio));
+  game.powerPull = clamped;
+  const pct = Math.round(clamped * 100);
+  document.getElementById('power-fill').style.height = `${pct}%`;
+  document.getElementById('power-pct-label').textContent = `${pct}%`;
+
+  const trackH = powerTrack.clientHeight || 220;
+  const handleH = 32;
+  const maxTop = Math.max(0, trackH - handleH);
+  document.getElementById('power-handle').style.top = `${clamped * maxTop}px`;
+  updateShotTelemetryUI();
+}
+
+function updateShotTelemetryUI() {
+  const pill = document.getElementById('shot-telemetry-pill');
+  if (!pill) return;
+
+  if (game.phase !== 'aiming' || game.turn !== 'player' || userData.noGuidelines) {
+    pill.classList.add('hidden-force');
+    return;
+  }
+
+  const isPulling = dragMode === 'power' && game.powerPull >= 0.05;
+  const hasSpin = Math.hypot(game.spinX, game.spinY) > 0.12;
+
+  if (!isPulling && !hasSpin) {
+    pill.classList.add('hidden-force');
+    return;
+  }
+
+  const pwrPct = Math.round((isPulling ? game.powerPull : 0.55) * 100);
+  const pwrLabel = isPulling ? `PWR ${pwrPct}%` : `PREVIEW ${pwrPct}%`;
+
+  const spinParts = [];
+  if (game.spinY < -0.18) spinParts.push('FOLLOW');
+  else if (game.spinY > 0.18) spinParts.push('DRAW');
+  if (game.spinX < -0.18) spinParts.push('LEFT');
+  else if (game.spinX > 0.18) spinParts.push('RIGHT');
+
+  const spinText = spinParts.length > 0 ? spinParts.join(' + ') : 'CENTER';
+  pill.textContent = `${pwrLabel} • ${spinText}`;
+  pill.classList.remove('hidden-force');
+}
+
+function updatePowerFromClientY(clientY) {
+  const rect = powerTrack.getBoundingClientRect();
+  const relY = clientY - rect.top;
+  const ratio = Math.max(0, Math.min(1, relY / rect.height));
+  updatePowerSliderUI(ratio);
+}
+
+function handlePowerDown(clientY) {
+  ensureAudio();
+  if (game.phase !== 'aiming' || game.turn !== 'player') return;
+  dragMode = 'power';
+  updatePowerFromClientY(clientY);
+}
+
+function handlePowerUp() {
+  if (dragMode !== 'power') return;
+  dragMode = null;
+  if (game.phase === 'aiming' && game.turn === 'player') {
+    if (game.powerPull >= 0.06) {
+      executeShot(game.aimAngle, game.powerPull, game.spinX, game.spinY);
+    } else {
+      updatePowerSliderUI(0);
+    }
+  }
+}
+
+powerTrack.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (e.touches.length > 0) handlePowerDown(e.touches[0].clientY);
+}, { passive: false });
+
+powerTrack.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (dragMode === 'power' && e.touches.length > 0) updatePowerFromClientY(e.touches[0].clientY);
+}, { passive: false });
+
+powerTrack.addEventListener('touchend', e => {
+  e.preventDefault();
+  handlePowerUp();
+}, { passive: false });
+
+powerTrack.addEventListener('mousedown', e => {
+  handlePowerDown(e.clientY);
+});
+
+window.addEventListener('mousemove', e => {
+  if (dragMode === 'power') updatePowerFromClientY(e.clientY);
+});
+
+window.addEventListener('mouseup', () => {
+  if (dragMode === 'power') handlePowerUp();
+});
+
+// Fine-Tune Aiming Wheel Input
+const fineTuneWheel = document.getElementById('finetune-wheel');
+
+function handleFineDown(clientY) {
+  if (game.phase !== 'aiming' || game.turn !== 'player') return;
+  dragMode = 'finetune';
+  fineTuneLastY = clientY;
+}
+
+function handleFineMove(clientY) {
+  if (dragMode !== 'finetune' || game.phase !== 'aiming' || game.turn !== 'player') return;
+  const dy = clientY - fineTuneLastY;
+  fineTuneLastY = clientY;
+  game.aimAngle += dy * 0.0022;
+}
+
+fineTuneWheel.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (e.touches.length > 0) handleFineDown(e.touches[0].clientY);
+}, { passive: false });
+
+fineTuneWheel.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length > 0) handleFineMove(e.touches[0].clientY);
+}, { passive: false });
+
+fineTuneWheel.addEventListener('touchend', e => {
+  e.preventDefault();
+  if (dragMode === 'finetune') dragMode = null;
+}, { passive: false });
+
+fineTuneWheel.addEventListener('mousedown', e => {
+  handleFineDown(e.clientY);
+});
+
+window.addEventListener('mousemove', e => {
+  if (dragMode === 'finetune') handleFineMove(e.clientY);
+});
+
+window.addEventListener('mouseup', () => {
+  if (dragMode === 'finetune') dragMode = null;
+});
+
+// Cue Ball Spin Selector
+const spinPad = document.getElementById('spin-pad');
+
+function toggleSpinPopover() {
+  const pop = document.getElementById('spin-popover');
+  if (pop.classList.contains('hidden-force')) {
+    showElement('spin-popover');
+  } else {
+    hideElement('spin-popover');
+  }
+}
+
+function resetSpin() {
+  game.spinX = 0;
+  game.spinY = 0;
+  updateSpinVisuals();
+}
+
+function updateSpinFromClient(clientX, clientY) {
+  const rect = spinPad.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const maxR = rect.width * 0.36;
+
+  let dx = clientX - cx;
+  let dy = clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxR) {
+    dx = (dx / dist) * maxR;
+    dy = (dy / dist) * maxR;
+  }
+
+  game.spinX = dx / maxR;
+  game.spinY = dy / maxR;
+  updateSpinVisuals();
+}
+
+function updateSpinVisuals() {
+  const padDot = document.getElementById('spin-pad-dot');
+  const hudDot = document.getElementById('spin-hud-dot');
+  padDot.style.transform = `translate(${game.spinX * 36}px, ${game.spinY * 36}px)`;
+  hudDot.style.transform = `translate(${game.spinX * 10}px, ${game.spinY * 10}px)`;
+
+  const readout = document.getElementById('spin-readout');
+  const parts = [];
+  if (game.spinY < -0.2) parts.push('Topspin');
+  else if (game.spinY > 0.2) parts.push('Backspin');
+  if (game.spinX < -0.2) parts.push('Left English');
+  else if (game.spinX > 0.2) parts.push('Right English');
+  readout.textContent = parts.length > 0 ? parts.join(' + ') : 'Center Hit (No Spin)';
+  updateShotTelemetryUI();
+}
+
+spinPad.addEventListener('touchstart', e => {
+  e.preventDefault();
+  dragMode = 'spin';
+  if (e.touches.length > 0) updateSpinFromClient(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+spinPad.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (dragMode === 'spin' && e.touches.length > 0) updateSpinFromClient(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+spinPad.addEventListener('touchend', e => {
+  e.preventDefault();
+  if (dragMode === 'spin') dragMode = null;
+}, { passive: false });
+
+spinPad.addEventListener('mousedown', e => {
+  dragMode = 'spin';
+  updateSpinFromClient(e.clientX, e.clientY);
+});
+
+window.addEventListener('mousemove', e => {
+  if (dragMode === 'spin') updateSpinFromClient(e.clientX, e.clientY);
+});
+
+window.addEventListener('mouseup', () => {
+  if (dragMode === 'spin') dragMode = null;
+});
+
+/* -------------------- 16. WIRE ALL MENU & MODAL BUTTONS CLEANLY -------------------- */
+function bindTap(el, callback) {
+  if (!el) return;
+  let startX = 0;
+  let startY = 0;
+  let lastTouchTime = 0;
+
+  el.addEventListener('touchstart', e => {
+    if (e.touches.length > 0) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      el.classList.add('tap-flash');
+    }
+  }, { passive: true });
+
+  el.addEventListener('touchmove', () => {
+    el.classList.remove('tap-flash');
+  }, { passive: true });
+
+  el.addEventListener('touchend', e => {
+    el.classList.remove('tap-flash');
+    if (e.changedTouches && e.changedTouches.length > 0) {
+      const dx = Math.abs(e.changedTouches[0].clientX - startX);
+      const dy = Math.abs(e.changedTouches[0].clientY - startY);
+      if (dx <= 12 && dy <= 12) {
+        e.preventDefault();
+        lastTouchTime = performance.now();
+        callback(e);
+      }
+    }
+  }, { passive: false });
+
+  el.addEventListener('click', e => {
+    if (performance.now() - lastTouchTime < 350) return;
+    callback(e);
+  });
+}
+
+function bindAllUIEvents() {
+  bindTap(document.getElementById('btn-open-profile'), () => openModal('profile-modal'));
+  bindTap(document.getElementById('btn-open-install'), () => openModal('install-modal'));
+  bindTap(document.getElementById('btn-download-html'), downloadStandaloneHTML);
+  bindTap(document.getElementById('btn-open-achievements'), () => openModal('achievements-modal'));
+  bindTap(document.getElementById('btn-open-cues'), () => openModal('cue-modal'));
+  bindTap(document.getElementById('btn-bottom-cues'), () => openModal('cue-modal'));
+  bindTap(document.getElementById('btn-open-settings'), () => openModal('settings-modal'));
+  bindTap(document.getElementById('btn-menu-mute'), toggleMute);
+
+  // Start Game Mode buttons
+  bindTap(document.getElementById('btn-start-ai'), () => startGame('ai'));
+  bindTap(document.getElementById('btn-start-daily'), () => startGame('daily'));
+  bindTap(document.getElementById('btn-start-freeplay'), () => startGame('freeplay'));
+
+  // Difficulty selector buttons
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    bindTap(btn, () => selectDifficulty(btn.dataset.diff, true));
+  });
+
+  // Felt color pickers
+  document.querySelectorAll('[data-felt]').forEach(btn => {
+    bindTap(btn, () => setFeltColor(btn.dataset.felt, true));
+  });
+
+  // Rule & Guideline toggles
+  document.getElementById('menu-noguidelines-toggle').addEventListener('change', e => toggleNoGuidelines(e.target.checked));
+  document.getElementById('settings-noguidelines').addEventListener('change', e => toggleNoGuidelines(e.target.checked));
+  document.getElementById('menu-callpocket-toggle').addEventListener('change', e => toggleCallPocket(e.target.checked));
+  document.getElementById('settings-callpocket').addEventListener('change', e => toggleCallPocket(e.target.checked));
+  document.getElementById('menu-bank8-toggle').addEventListener('change', e => toggleBankThe8(e.target.checked));
+  document.getElementById('settings-bank8').addEventListener('change', e => toggleBankThe8(e.target.checked));
+  document.getElementById('settings-vibrate').addEventListener('change', e => toggleVibration(e.target.checked));
+
+  // Power bar side toggle
+  bindTap(document.getElementById('opt-power-left'), () => setPowerSide('left', true));
+  bindTap(document.getElementById('opt-power-right'), () => setPowerSide('right', true));
+
+  // Profile name save
+  bindTap(document.getElementById('btn-save-name'), savePlayerName);
+
+  // In-game HUD buttons
+  bindTap(document.getElementById('btn-pause'), () => openModal('pause-modal'));
+  bindTap(document.getElementById('replay-btn'), startReplay);
+  bindTap(document.getElementById('btn-stop-replay'), stopReplay);
+  bindTap(document.getElementById('rerack-btn'), handleRerackOrRetry);
+  bindTap(document.getElementById('spin-hud-btn'), toggleSpinPopover);
+  bindTap(document.getElementById('btn-reset-spin'), resetSpin);
+  bindTap(document.getElementById('btn-close-spin'), toggleSpinPopover);
+
+  // Pause & Game Over modal buttons
+  bindTap(document.getElementById('btn-pause-cues'), () => {
+    closeModal('pause-modal');
+    openModal('cue-modal');
+  });
+  bindTap(document.getElementById('btn-pause-settings'), () => {
+    closeModal('pause-modal');
+    openModal('settings-modal');
+  });
+  bindTap(document.getElementById('btn-pause-restart'), restartCurrentMatch);
+  bindTap(document.getElementById('btn-pause-quit'), quitToMenu);
+  bindTap(document.getElementById('btn-gameover-again'), restartCurrentMatch);
+  bindTap(document.getElementById('btn-gameover-menu'), quitToMenu);
+
+  // Generic modal close buttons
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    bindTap(btn, () => closeModal(btn.dataset.closeModal));
+  });
+
+  // Delegated tap + click handler for dynamic Cue Equip buttons
+  const cueContainer = document.getElementById('cue-list-container');
+  let cueTouchStartX = 0;
+  let cueTouchStartY = 0;
+  let cueLastTouchTime = 0;
+
+  cueContainer.addEventListener('touchstart', e => {
+    if (e.touches.length > 0) {
+      cueTouchStartX = e.touches[0].clientX;
+      cueTouchStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  cueContainer.addEventListener('touchend', e => {
+    if (e.changedTouches && e.changedTouches.length > 0) {
+      const dx = Math.abs(e.changedTouches[0].clientX - cueTouchStartX);
+      const dy = Math.abs(e.changedTouches[0].clientY - cueTouchStartY);
+      if (dx <= 12 && dy <= 12) {
+        const equipBtn = e.target.closest('[data-equip-cue]');
+        if (equipBtn) {
+          e.preventDefault();
+          cueLastTouchTime = performance.now();
+          equipCue(equipBtn.dataset.equipCue);
+        }
+      }
+    }
+  }, { passive: false });
+
+  cueContainer.addEventListener('click', e => {
+    if (performance.now() - cueLastTouchTime < 350) return;
+    const equipBtn = e.target.closest('[data-equip-cue]');
+    if (equipBtn) {
+      equipCue(equipBtn.dataset.equipCue);
+    }
+  });
+}
+
+/* -------------------- 17. MAIN ANIMATION & GAME LOOP -------------------- */
+function gameLoop(now) {
+  const dt = Math.min(0.05, (now - (game.lastTickTime || now)) / 1000);
+  game.lastTickTime = now;
+
+  if (game.screen === 'game') {
+    if (game.mode === 'ai' && game.phase === 'aiming' && game.turn === 'player') {
+      game.shotTimer -= dt;
+      if (game.shotTimer <= 0) {
+        game.shotTimer = 0;
+        dragMode = null;
+        game.playerCommittedFoul = true;
+        updatePowerSliderUI(0);
+        respawnCueBall(game.isBreakShot);
+        game.isBreakShot = false;
+        switchTurn('TIME EXPIRED!', 'Turn forfeited — Opponent has Ball in Hand');
+      }
+      updateTimerRings();
+    }
+
+    if (game.phase === 'moving') {
+      stepPhysics();
+    } else if (game.phase === 'replay') {
+      if (game.replayIndex < game.replayFrames.length) {
+        const frame = game.replayFrames[game.replayIndex];
+        frame.forEach(saved => {
+          const b = game.balls.find(ball => ball.id === saved.id);
+          if (b) {
+            b.x = saved.x;
+            b.y = saved.y;
+            b.potted = saved.potted;
+          }
+        });
+        game.replayIndex++;
+      } else {
+        stopReplay();
+      }
+    }
+
+    renderTable();
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+window.onload = function () {
+  setupStandalonePWA();
+  bindAllUIEvents();
+  refreshMenuUI();
+  resizeCanvas();
+  requestAnimationFrame(gameLoop);
+};
+
+/* -------------------- 18. STANDALONE PWA ICON, MANIFEST & OFFLINE CACHE -------------------- */
+function setupStandalonePWA() {
+  try {
+    const iconCanvas = document.createElement('canvas');
+    iconCanvas.width = 512;
+    iconCanvas.height = 512;
+    const ictx = iconCanvas.getContext('2d');
+
+    // Dark slate background
+    const bg = ictx.createRadialGradient(256, 200, 40, 256, 256, 360);
+    bg.addColorStop(0, '#232732');
+    bg.addColorStop(1, '#0b0c0e');
+    ictx.fillStyle = bg;
+    ictx.fillRect(0, 0, 512, 512);
+
+    // Rose-Gold VIP frame
+    ictx.strokeStyle = '#d9a88f';
+    ictx.lineWidth = 18;
+    ictx.strokeRect(24, 24, 464, 464);
+
+    // Glossy 8-Ball
+    const ballGrad = ictx.createRadialGradient(210, 195, 20, 256, 256, 155);
+    ballGrad.addColorStop(0, '#4a525d');
+    ballGrad.addColorStop(0.35, '#14171c');
+    ballGrad.addColorStop(1, '#050608');
+    ictx.beginPath();
+    ictx.arc(256, 256, 155, 0, Math.PI * 2);
+    ictx.fillStyle = ballGrad;
+    ictx.fill();
+    ictx.lineWidth = 5;
+    ictx.strokeStyle = '#e7bca5';
+    ictx.stroke();
+
+    // White number circle & "8"
+    ictx.beginPath();
+    ictx.arc(256, 256, 66, 0, Math.PI * 2);
+    ictx.fillStyle = '#f8fafc';
+    ictx.fill();
+
+    ictx.fillStyle = '#0f172a';
+    ictx.font = '900 84px Outfit, Inter, system-ui, sans-serif';
+    ictx.textAlign = 'center';
+    ictx.textBaseline = 'middle';
+    ictx.fillText('8', 256, 262);
+
+    const iconDataUrl = iconCanvas.toDataURL('image/png');
+
+    // Preview icon inside Install modal
+    const previewImg = document.getElementById('install-app-preview-icon');
+    if (previewImg) previewImg.src = iconDataUrl;
+
+    // Attach Apple Touch Icon & Favicon
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = iconDataUrl;
+    document.head.appendChild(appleIcon);
+
+    const favIcon = document.createElement('link');
+    favIcon.rel = 'icon';
+    favIcon.type = 'image/png';
+    favIcon.href = iconDataUrl;
+    document.head.appendChild(favIcon);
+
+    // Dynamic Fullscreen Landscape Web App Manifest
+    const manifest = {
+      name: '8ballpoolfornoobs',
+      short_name: '8BallNoobs',
+      start_url: './',
+      display: 'fullscreen',
+      orientation: 'landscape',
+      background_color: '#0b0c0e',
+      theme_color: '#0b0c0e',
+      icons: [
+        { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    // Offline Service Worker caching when served over HTTP/HTTPS
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const swCode = `
+        const CACHE_NAME = '8ballpoolfornoobs-vip-v1';
+        self.addEventListener('install', (e) => {
+          e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./'])));
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (e) => {
+          e.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(
+            caches.match(e.request).then((cached) => cached || fetch(e.request).then((resp) => {
+              const copy = resp.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+              return resp;
+            }).catch(() => cached))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function downloadStandaloneHTML() {
+  try {
+    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    playSound('chalk');
+  } catch (e) {}
+}
+</script>
+</body>
+</html>
